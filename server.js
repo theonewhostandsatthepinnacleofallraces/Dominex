@@ -478,6 +478,18 @@ async function main() {
   for (const p of all('props')) {
     if (!p.cid) { const c = { id: uid(), owner: p.owner, name: p.title, city: p.city, quarter: p.quarter || '', addr: p.addr || '', status: 'approved', created: p.created || now() }; put('conc', c); p.cid = c.id; put('props', p); }
   }
+  // contracts signed under the old process: bring them into the new one (admin validation, then move-in payment)
+  for (const a of all('apps')) {
+    const c = a.contract, p = DB.props.get(a.pid); if (a.status !== 'signed' || !c || c.adm || c.movein || !p) continue;
+    if (all('tx').some(t => t.type === 'rent' && t.pid === a.pid && t.u === a.uid)) { c.adm = now(); c.legacy = true; put('apps', a); continue; } // already paying rent: keep as is
+    const owner = DB.users.get(p.owner);
+    for (const te of p.tenants.filter(x => x.appId === a.id)) for (const l of p.levels || []) for (const u of l.units) if (u.t === te.id) u.t = null;
+    p.tenants = p.tenants.filter(x => x.appId !== a.id); put('props', p);
+    for (const r of all('rev').filter(x => x.type === 'commission' && x.ref === a.id)) { if (r.status === 'received' && owner) { owner.bal = (owner.bal || 0) + r.amt; put('users', owner); } rm('rev', r.id); }
+    a.status = 'validated'; c.end = ''; c.signed = now(); put('apps', a);
+    notify(a.uid, 'Contract ' + c.no + ' now follows the new process: DOMINEX validates it, then you pay the rent for the term and the caution.'); notify(p.owner, 'Contract ' + c.no + ' now follows the new process: DOMINEX validates it, then the tenant pays the rent for the term and the caution.');
+    notifyAdmins('Contract ' + c.no + ' signed by both parties. Please validate it.');
+  }
   if (!KV.migAuto) { for (const p of all('props')) if (p.status === 'pending') { p.status = 'approved'; p.listed = true; put('props', p); } await kvSet('migAuto', true); }
   const em = (ENV.ADMIN_EMAIL || '').toLowerCase();
   if (em && ENV.ADMIN_PASSWORD) {
