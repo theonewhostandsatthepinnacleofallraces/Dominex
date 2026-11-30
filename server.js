@@ -31,7 +31,7 @@ async function sendMail(to, subject, text) {
   const from = ENV.MAIL_FROM || ENV.ADMIN_EMAIL || 'no-reply@dominex.app', name = 'DOMINEX';
   try {
     if (ENV.BREVO_API_KEY) {
-      const r = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', headers: { 'api-key': ENV.BREVO_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ sender: { name, email: from }, to: [{ email: to }], subject, textContent: text }) });
+      const r = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', headers: { 'api-key': String(ENV.BREVO_API_KEY).replace(/\s+/g, ''), 'content-type': 'application/json' }, body: JSON.stringify({ sender: { name, email: from }, to: [{ email: to }], subject, textContent: text }) });
       if (!r.ok) throw new Error('brevo ' + r.status + ' ' + (await r.text()).slice(0, 200)); return true;
     }
     if (ENV.RESEND_API_KEY) {
@@ -49,7 +49,7 @@ async function sendMail(to, subject, text) {
 // ---------- images ----------
 async function storeImg(data, owner, kind, ref) {
   if (!data) return '';
-  const m = /^data:((?:image\/(?:jpeg|png|webp))|(?:video\/(?:mp4|webm)));base64,([A-Za-z0-9+/=]+)$/.exec(String(data));
+  const m = /^data:((?:image\/(?:jpeg|png|webp))|(?:video\/(?:mp4|webm|quicktime)));base64,([A-Za-z0-9+/=]+)$/.exec(String(data));
   if (!m) throw E(400, 'Invalid image');
   const buf = Buffer.from(m[2], 'base64');
   if (buf.length > (m[1].startsWith('video') ? 6e6 : 2e6)) throw E(413, 'File too large');
