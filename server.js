@@ -125,7 +125,7 @@ function propView(p, v) {
 }
 function view(v) {
   const adm = isAdm(v), st = KV.settings;
-  const S = { cur: v ? v.id : null, settings: adm ? st : (v && v.role === 'landlord') ? { comm: st.comm, mgmt: st.mgmt, ad: st.ad, legal: st.legal, reg: st.reg } : { reg: st.reg }, users: [], props: [], apps: [], visits: [], tx: [], issues: [], notes: [], cases: [], leads: [], rev: [], msgs: [], vapid: (KV.vapid && KV.vapid.pub) || '', pay: { momo: ENV.MOMO_NUMBER || '', orange: ENV.ORANGE_NUMBER || '' } };
+  const S = { cur: v ? v.id : null, settings: adm ? st : (v && v.role === 'landlord') ? { comm: st.comm, mgmt: st.mgmt, ad: st.ad, legal: st.legal, reg: st.reg, cau: st.cau } : { reg: st.reg, cau: st.cau }, users: [], props: [], apps: [], visits: [], tx: [], issues: [], notes: [], cases: [], leads: [], rev: [], msgs: [], vapid: (KV.vapid && KV.vapid.pub) || '', pay: { momo: ENV.MOMO_NUMBER || '', orange: ENV.ORANGE_NUMBER || '' } };
   const myIds = new Set(v ? all('props').filter(p => p.owner === v.id).map(p => p.id) : []);
   const apps = all('apps').filter(a => adm || (v && (a.uid === v.id || myIds.has(a.pid))));
   const appProps = new Set(apps.map(a => a.pid));
@@ -177,10 +177,11 @@ OPS.kyc = async (u, b) => {
 };
 OPS.kycDecide = (u, b) => { needAdm(u); const x = DB.users.get(b.id); if (!x) throw E(404, 'No user'); x.kyc = b.approve ? 'verified' : 'rejected'; put('users', x); notify(x.id, 'Your identity was ' + (b.approve ? 'verified' : 'rejected. Please submit it again.')); return {}; };
 
+const AMEN = ['wifi', 'borehole', 'prepaid', 'water', 'generator', 'parking', 'security', 'fence', 'ac', 'furnished', 'kitchen', 'tiles', 'heater', 'balcony'];
 function propFields(b, p) {
   const t = str(b.title, 90), c = str(b.city, 60); if (!t || !c || !(num(b.rent) > 0)) throw E(400, 'Name, city and rent are required');
   const type = ['Room', 'Studio', 'Apartment', 'House'].includes(b.type) ? b.type : 'Room';
-  Object.assign(p, { title: t, city: c, quarter: str(b.quarter, 60), type, addr: str(b.addr, 120), rent: Math.round(num(b.rent)), rooms: Math.max(1, Math.min(20, Math.round(num(b.rooms)) || 1)), desc: str(b.desc, 1000), minMonths: Math.max(1, Math.min(24, Math.round(num(b.minMonths)) || 6)) });
+  Object.assign(p, { title: t, city: c, quarter: str(b.quarter, 60), type, addr: str(b.addr, 120), rent: Math.round(num(b.rent)), rooms: Math.max(1, Math.min(20, Math.round(num(b.rooms)) || 1)), desc: str(b.desc, 1000), amen: Array.isArray(b.amen) ? [...new Set(b.amen.filter(k => AMEN.includes(k)))] : (p.amen || []), minMonths: Math.max(1, Math.min(24, Math.round(num(b.minMonths)) || 6)) });
 }
 function approveConc(p) {
   const c = p.cid && DB.conc.get(p.cid); if (!c || c.status === 'approved') return;
@@ -265,14 +266,44 @@ OPS.appValid = (u, b) => {
 OPS.appReject = (u, b) => { const { a } = ownApp(u, b.id); if (!['submitted', 'meeting'].includes(a.status)) throw E(400, 'Cannot decline now'); a.status = 'rejected'; put('apps', a); notify(a.uid, 'Application ' + a.cert + ' was declined.'); return {}; };
 OPS.appSign = (u, b) => {
   const a = getApp(b.id), p = DB.props.get(a.pid), c = a.contract; if (a.status !== 'validated' || !c) throw E(400, 'Nothing to sign');
+  if (c.adm) throw E(400, 'Already validated by the admin');
   if (u.id === p.owner) c.ls = now(); else if (u.id === a.uid) c.ts = now(); else throw E(403, 'Not allowed');
   if (c.ls && c.ts) {
-    a.status = 'signed'; c.end = addMonths(c.start, c.months); c.signed = now(); const t = DB.users.get(a.uid);
-    if (!p.tenants.some(x => x.appId === a.id)) { const te = { id: uid(), u: t.id, appId: a.id, name: a.form.full, phone: t.phone, since: a.form.move, rent: p.rent, selfie: a.form.selfie }; p.tenants.push(te); assignUnit(p, te.id); put('props', p); }
-    charge(DB.users.get(p.owner), p.rent * KV.settings.comm / 100, 'commission', p.id, a.id, p.title + ' / ' + a.form.full);
-    notify(a.uid, 'Contract ' + c.no + ' signed by both parties until ' + c.end + '. Welcome home.'); notify(p.owner, 'Contract ' + c.no + ' is fully signed. Term ends ' + c.end + '.');
+    c.signed = now(); notifyAdmins('Contract ' + c.no + ' signed by both parties. Please validate it.');
+    notify(a.uid, 'Contract ' + c.no + ' signed by both parties. Waiting for DOMINEX to validate it.'); notify(p.owner, 'Contract ' + c.no + ' signed by both parties. Waiting for DOMINEX to validate it.');
   }
   put('apps', a); return {};
+};
+// admin validates (or returns) a contract signed by both parties
+OPS.contractDecide = (u, b) => {
+  needAdm(u); const a = getApp(b.id), p = DB.props.get(a.pid), c = a.contract; if (a.status !== 'validated' || !c || !c.ls || !c.ts || c.adm) throw E(400, 'Nothing to validate');
+  if (b.ok) {
+    const rent = p.rent, cau = Math.max(0, Math.round(+KV.settings.cau || 2));
+    c.adm = now(); c.movein = { rent, months: c.months, rentTotal: rent * c.months, caution: rent * cau, cm: cau, total: rent * (c.months + cau), paid: 0 };
+    notify(a.uid, 'Contract ' + c.no + ' is validated. Pay ' + c.movein.total + ' XAF (rent for ' + c.months + ' months ' + c.movein.rentTotal + ' + caution of ' + cau + ' months ' + c.movein.caution + ') from your wallet to start the tenancy.');
+    notify(p.owner, 'Contract ' + c.no + ' is validated. The tenancy starts when the tenant pays the full rent for the term and the caution.');
+  } else {
+    c.ls = 0; c.ts = 0; notify(a.uid, 'Contract ' + c.no + ' was returned by DOMINEX. Please sign it again.'); notify(p.owner, 'Contract ' + c.no + ' was returned by DOMINEX. Please sign it again.');
+  }
+  put('apps', a); return {};
+};
+// tenant pays first month + caution from the wallet; platform commission is deducted, the rest goes to the landlord wallet
+OPS.payMoveIn = (u, b) => {
+  needVer(u); const a = getApp(b.id), p = DB.props.get(a.pid), c = a.contract; if (a.uid !== u.id) throw E(403, 'Not allowed');
+  if (a.status !== 'validated' || !c || !c.adm || !c.movein || c.movein.paid) throw E(400, 'Nothing to pay');
+  const m = c.movein; if ((u.bal || 0) < m.total) throw E(400, 'Balance too low. You need ' + m.total + ' XAF in your wallet. Deposit first.');
+  const owner = DB.users.get(p.owner), comm = Math.round(m.rent * KV.settings.comm / 100), mg = Math.round(m.rentTotal * KV.settings.mgmt / 100), fee = comm + mg;
+  u.bal -= m.total; owner.bal = (owner.bal || 0) + m.total - fee; m.paid = now();
+  const tx = { id: uid(), u: u.id, to: owner.id, type: 'movein', pid: p.id, amt: m.total, fee, rent: m.rentTotal, caution: m.caution, ref: 'RCP-' + crypto.randomBytes(3).toString('hex').toUpperCase(), s: 'done', d: now() };
+  put('tx', tx); put('users', u); put('users', owner);
+  if (comm > 0) put('rev', { id: uid(), d: now(), type: 'commission', amt: comm, from: owner.id, pid: p.id, ref: a.id, note: p.title + ' / ' + a.form.full, status: 'received', paid: now() });
+  if (mg > 0) put('rev', { id: uid(), d: now(), type: 'management', amt: mg, from: owner.id, pid: p.id, ref: a.id, note: 'Rent ' + m.rentTotal + ' prepaid (' + m.months + ' months)', status: 'received', paid: now() });
+  a.status = 'signed'; c.end = addMonths(c.start, c.months); c.signed = now();
+  if (!p.tenants.some(x => x.appId === a.id)) { const te = { id: uid(), u: u.id, appId: a.id, name: a.form.full, phone: u.phone, since: a.form.move, rent: p.rent, selfie: a.form.selfie }; p.tenants.push(te); assignUnit(p, te.id); put('props', p); }
+  put('apps', a); settleDues(owner);
+  notify(a.uid, 'Payment received (' + m.total + ' XAF). Contract ' + c.no + ' is active until ' + c.end + '. Welcome home.');
+  notify(p.owner, 'Move-in payment of ' + m.total + ' XAF received (rent for ' + m.months + ' months + caution; DOMINEX fees ' + fee + ' XAF deducted, ' + (m.total - fee) + ' XAF credited to your wallet). Contract ' + c.no + ' is active until ' + c.end + '.');
+  return { ref: tx.ref };
 };
 OPS.appRenew = (u, b) => {
   const a = getApp(b.id), p = DB.props.get(a.pid), c = a.contract; if (a.status !== 'signed' || !c) throw E(400, 'No active contract');
@@ -297,6 +328,7 @@ OPS.txDecide = (u, b) => {
 OPS.payRent = (u, b) => {
   needVer(u); const p = getProp(b.pid, u, false), t = p.tenants.find(x => x.u === u.id); if (!t) throw E(400, 'You are not a tenant of this home');
   const a = all('apps').find(x => x.pid === p.id && x.uid === u.id && x.status === 'signed'); if (!a) throw E(400, 'No active contract');
+  if (a.contract && a.contract.movein && a.contract.movein.paid) { const until = addMonths(a.contract.start, a.contract.movein.months); if (new Date().toISOString().slice(0, 10) < until) throw E(400, 'Your rent is already paid until ' + until + '.'); }
   if ((u.bal || 0) < t.rent) throw E(400, 'Balance too low. Deposit first.');
   const owner = DB.users.get(p.owner), fee = Math.round(t.rent * KV.settings.mgmt / 100); u.bal -= t.rent; owner.bal = (owner.bal || 0) + t.rent - fee;
   const tx = { id: uid(), u: u.id, to: owner.id, type: 'rent', pid: p.id, amt: t.rent, fee, ref: 'RCP-' + crypto.randomBytes(3).toString('hex').toUpperCase(), s: 'done', d: now(), late: new Date().getDate() > ((+(t.since || '').slice(8, 10) || 1) + 3) };
@@ -344,7 +376,7 @@ OPS.userDel = (u, b) => {
   all('apps').filter(a => a.uid === x.id).forEach(a => { all('props').forEach(p => { if (p.tenants.some(t => t.u === x.id)) { p.tenants = p.tenants.filter(t => t.u !== x.id); put('props', p); } }); rm('apps', a.id); });
   all('subs').filter(s => s.uid === x.id).forEach(s => rm('subs', s.id)); all('notes').filter(n => n.to === x.id).forEach(n => rm('notes', n.id)); rm('users', x.id); return {};
 };
-OPS.settings = async (u, b) => { needAdm(u); const s = { ...KV.settings }; ['comm', 'mgmt', 'ad', 'legal'].forEach(k => { if (b[k] != null) s[k] = Math.max(0, num(b[k])); }); await kvSet('settings', s); return {}; };
+OPS.settings = async (u, b) => { needAdm(u); const s = { ...KV.settings }; ['comm', 'mgmt', 'ad', 'legal', 'cau'].forEach(k => { if (b[k] != null) s[k] = Math.max(0, num(b[k])); }); s.cau = Math.min(12, Math.round(s.cau)); await kvSet('settings', s); return {}; };
 OPS.sw = async (u, b) => { needAdm(u); if (!['reg', 'auto'].includes(b.k)) throw E(400, 'Bad key'); await kvSet('settings', { ...KV.settings, [b.k]: !KV.settings[b.k] }); return {}; };
 OPS.pushSub = (u, b) => { need(u); const s = b.sub; if (!s || !s.endpoint || !s.keys) throw E(400, 'Bad subscription'); const id = crypto.createHash('sha1').update(s.endpoint).digest('hex').slice(0, 16); put('subs', { id, uid: u.id, sub: s }); return {}; };
 OPS.pushUnsub = (u, b) => { need(u); all('subs').filter(s => s.uid === u.id && (!b.endpoint || s.sub.endpoint === b.endpoint)).forEach(s => rm('subs', s.id)); return {}; };
@@ -441,7 +473,7 @@ async function main() {
   for (const r of (await pool.query('SELECT coll,data FROM docs')).rows) if (DB[r.coll]) DB[r.coll].set(r.data.id, r.data);
   for (const r of (await pool.query('SELECT k,v FROM kv')).rows) KV[r.k] = r.v;
   if (!KV.secret) await kvSet('secret', crypto.randomBytes(32).toString('hex')); SECRET = ENV.JWT_SECRET || KV.secret;
-  KV.settings = { comm: 10, mgmt: 5, ad: 5000, legal: 3000, reg: true, auto: false, ...(KV.settings || {}) }; await kvSet('settings', KV.settings);
+  KV.settings = { comm: 10, mgmt: 5, ad: 5000, legal: 3000, reg: true, auto: false, cau: 2, ...(KV.settings || {}) }; await kvSet('settings', KV.settings);
   await initPush();
   for (const p of all('props')) {
     if (!p.cid) { const c = { id: uid(), owner: p.owner, name: p.title, city: p.city, quarter: p.quarter || '', addr: p.addr || '', status: 'approved', created: p.created || now() }; put('conc', c); p.cid = c.id; put('props', p); }
