@@ -10,7 +10,7 @@ if (!ENV.DATABASE_URL) { console.error('DATABASE_URL is missing'); process.exit(
 const pool = new Pool({ connectionString: ENV.DATABASE_URL, ssl: ENV.PGSSL === '1' ? { rejectUnauthorized: false } : undefined, max: 8 });
 
 // ---------- tiny document store ----------
-const COLL = ['users', 'props', 'apps', 'visits', 'tx', 'issues', 'notes', 'cases', 'leads', 'rev', 'subs'];
+const COLL = ['users', 'props', 'apps', 'visits', 'tx', 'issues', 'notes', 'cases', 'leads', 'rev', 'subs', 'conc'];
 const DB = {}; COLL.forEach(c => DB[c] = new Map());
 let KV = {};
 const put = (c, d) => { DB[c].set(d.id, d); pool.query('INSERT INTO docs(coll,id,data) VALUES($1,$2,$3) ON CONFLICT(coll,id) DO UPDATE SET data=$3', [c, d.id, d]).catch(e => console.error('persist', c, e.message)); };
@@ -130,7 +130,7 @@ function view(v) {
   const apps = all('apps').filter(a => adm || (v && (a.uid === v.id || myIds.has(a.pid))));
   const appProps = new Set(apps.map(a => a.pid));
   const props = all('props').filter(p => adm || live(p) || (v && (p.owner === v.id || p.tenants.some(t => t.u === v.id))) || appProps.has(p.id));
-  S.props = props.map(p => propView(p, v)); S.apps = apps;
+  S.props = props.map(p => propView(p, v)); S.apps = apps; S.conc = all('conc').filter(c => adm || (v && c.owner === v.id));
   const ids = new Set(); if (v) ids.add(v.id);
   props.forEach(p => { ids.add(p.owner); if (v) p.tenants.forEach(t => t.u && ids.add(t.u)); });
   apps.forEach(a => ids.add(a.uid));
@@ -182,17 +182,28 @@ function propFields(b, p) {
   const type = ['Room', 'Studio', 'Apartment', 'House'].includes(b.type) ? b.type : 'Room';
   Object.assign(p, { title: t, city: c, quarter: str(b.quarter, 60), type, addr: str(b.addr, 120), rent: Math.round(num(b.rent)), rooms: Math.max(1, Math.min(20, Math.round(num(b.rooms)) || 1)), desc: str(b.desc, 1000), minMonths: Math.max(1, Math.min(24, Math.round(num(b.minMonths)) || 6)) });
 }
+function approveConc(p) {
+  const c = p.cid && DB.conc.get(p.cid); if (!c || c.status === 'approved') return;
+  c.status = 'approved'; put('conc', c);
+  for (const q of all('props')) if (q.cid === c.id && q.id !== p.id && q.status === 'pending') { q.status = 'approved'; approve(q); put('props', q); notify(q.owner, 'Your property "' + q.title + '" is approved'); }
+}
 OPS.propAdd = async (u, b) => {
   needVer(u); if (u.role !== 'landlord' && !isAdm(u)) throw E(403, 'Only landlords add properties');
   const owner = isAdm(u) ? DB.users.get(b.owner) : u; if (!owner || owner.role !== 'landlord') throw E(400, 'Choose the owner (a landlord)');
   const ph = Array.isArray(b.photos) ? b.photos.slice(0, 4) : []; if (!ph.length) throw E(400, 'At least one photo is required');
-  const p = { id: uid(), owner: owner.id, photos: [], video: '', likes: [], saved: [], tenants: [], levels: genPlan(Math.max(1, Math.min(8, num(b.levels) || 1)), Math.max(1, Math.min(12, num(b.units) || 1))), avail: true, feat: false, legal: { on: false }, created: now() };
-  propFields(b, p);
+  let c = null, newC = false;
+  if (b.cid) { c = DB.conc.get(b.cid); if (!c || c.owner !== owner.id) throw E(400, 'Choose one of your concessions'); }
+  else { const cn = str(b.cname, 90), cc = str(b.city, 60); if (!cn || !cc) throw E(400, 'Concession name and city are required'); c = { id: uid(), owner: owner.id, name: cn, city: cc, quarter: str(b.quarter, 60), addr: str(b.addr, 120), status: 'pending', created: now() }; newC = true; }
+  const type = ['Room', 'Studio', 'Apartment', 'House'].includes(b.type) ? b.type : 'Room', unit = str(b.unit, 60);
+  const p = { id: uid(), owner: owner.id, cid: c.id, photos: [], video: '', likes: [], saved: [], tenants: [], levels: genPlan(Math.max(1, Math.min(8, num(b.levels) || 1)), Math.max(1, Math.min(12, num(b.units) || 1))), avail: true, feat: false, legal: { on: false }, created: now() };
+  propFields({ ...b, type, title: c.name + ' | ' + (unit || type), city: c.city, quarter: c.quarter, addr: c.addr }, p);
   for (const d of ph) p.photos.push(await storeImg(d, owner.id, 'pub'));
   if (b.video) p.video = await storeImg(b.video, owner.id, 'pub');
-  p.status = (isAdm(u) || KV.settings.auto) ? 'approved' : 'pending';
+  if (isAdm(u) || KV.settings.auto) c.status = 'approved';
+  p.status = c.status === 'approved' ? 'approved' : 'pending';
+  if (newC || c.status === 'approved') put('conc', c);
   if (p.status === 'approved') { p.listed = true; charge(owner, KV.settings.ad, 'listing', p.id, p.id, p.title); }
-  put('props', p); if (p.status === 'pending') notifyAdmins('New property to approve: ' + p.title); return { id: p.id };
+  put('props', p); if (p.status === 'pending') notifyAdmins('New concession to validate: ' + c.name); return { id: p.id };
 };
 OPS.propEdit = async (u, b) => {
   const p = getProp(b.id, u); propFields(b, p);
@@ -202,9 +213,9 @@ OPS.propEdit = async (u, b) => {
 OPS.propDel = (u, b) => { const p = getProp(b.id, u); if (p.tenants.length && !isAdm(u)) throw E(400, 'Remove the tenants first'); all('apps').filter(a => a.pid === p.id).forEach(a => rm('apps', a.id)); rm('props', p.id); return {}; };
 OPS.propAvail = (u, b) => { const p = getProp(b.id, u); p.avail = p.avail === false; put('props', p); return {}; };
 function approve(p) { if (!p.listed) { p.listed = true; charge(DB.users.get(p.owner), KV.settings.ad, 'listing', p.id, p.id, p.title); } }
-OPS.propPub = (u, b) => { needAdm(u); const p = getProp(b.id, u); p.status = p.status === 'approved' ? 'hidden' : 'approved'; if (p.status === 'approved') approve(p); put('props', p); return {}; };
+OPS.propPub = (u, b) => { needAdm(u); const p = getProp(b.id, u); p.status = p.status === 'approved' ? 'hidden' : 'approved'; if (p.status === 'approved') { approve(p); approveConc(p); } put('props', p); return {}; };
 OPS.propFeat = (u, b) => { needAdm(u); const p = getProp(b.id, u); p.feat = !p.feat; put('props', p); return {}; };
-OPS.propSet = (u, b) => { needAdm(u); const p = getProp(b.id, u); if (!['approved', 'rejected', 'hidden', 'pending'].includes(b.s)) throw E(400, 'Bad status'); p.status = b.s; if (b.s === 'approved') approve(p); put('props', p); notify(p.owner, 'Your property "' + p.title + '" is ' + b.s); return {}; };
+OPS.propSet = (u, b) => { needAdm(u); const p = getProp(b.id, u); if (!['approved', 'rejected', 'hidden', 'pending'].includes(b.s)) throw E(400, 'Bad status'); p.status = b.s; if (b.s === 'approved') { approve(p); approveConc(p); } put('props', p); notify(p.owner, 'Your property "' + p.title + '" is ' + b.s); return {}; };
 OPS.tenantAdd = async (u, b) => {
   const p = getProp(b.pid, u); const name = str(b.name, 80), phone = str(b.phone, 30); if (!name || !phone || !b.since || !b.selfie) throw E(400, 'Name, phone, date and selfie are required');
   const t = { id: uid(), name, phone, since: str(b.since, 10), rent: Math.round(num(b.rent)) || p.rent, selfie: await storeImg(b.selfie, u.id, 'auth') };
@@ -432,6 +443,10 @@ async function main() {
   if (!KV.secret) await kvSet('secret', crypto.randomBytes(32).toString('hex')); SECRET = ENV.JWT_SECRET || KV.secret;
   KV.settings = { comm: 10, mgmt: 5, ad: 5000, legal: 3000, reg: true, auto: false, ...(KV.settings || {}) }; await kvSet('settings', KV.settings);
   await initPush();
+  for (const p of all('props')) {
+    if (!p.cid) { const c = { id: uid(), owner: p.owner, name: p.title, city: p.city, quarter: p.quarter || '', addr: p.addr || '', status: 'approved', created: p.created || now() }; put('conc', c); p.cid = c.id; put('props', p); }
+  }
+  if (!KV.migAuto) { for (const p of all('props')) if (p.status === 'pending') { p.status = 'approved'; p.listed = true; put('props', p); } await kvSet('migAuto', true); }
   const em = (ENV.ADMIN_EMAIL || '').toLowerCase();
   if (em && ENV.ADMIN_PASSWORD) {
     let a = all('users').find(x => x.email === em);
