@@ -10,7 +10,7 @@ if (!ENV.DATABASE_URL) { console.error('DATABASE_URL is missing'); process.exit(
 const pool = new Pool({ connectionString: ENV.DATABASE_URL, ssl: ENV.PGSSL === '1' ? { rejectUnauthorized: false } : undefined, max: 8 });
 
 // ---------- tiny document store ----------
-const COLL = ['users', 'props', 'apps', 'visits', 'tx', 'issues', 'notes', 'cases', 'leads', 'rev', 'subs', 'conc'];
+const COLL = ['users', 'props', 'apps', 'visits', 'tx', 'issues', 'notes', 'cases', 'leads', 'rev', 'subs', 'conc', 'bcast'];
 const DB = {}; COLL.forEach(c => DB[c] = new Map());
 let KV = {};
 const put = (c, d) => { DB[c].set(d.id, d); pool.query('INSERT INTO docs(coll,id,data) VALUES($1,$2,$3) ON CONFLICT(coll,id) DO UPDATE SET data=$3', [c, d.id, d]).catch(e => console.error('persist', c, e.message)); };
@@ -81,14 +81,16 @@ async function initPush() {
   if (!KV.vapid) await kvSet('vapid', webpush.generateVAPIDKeys());
   KV.vapid.pub = KV.vapid.publicKey; webpush.setVapidDetails('mailto:' + (ENV.ADMIN_EMAIL || 'admin@example.com'), KV.vapid.publicKey, KV.vapid.privateKey);
 }
-async function pushTo(to, text) {
-  if (!webpush || !KV.vapid) return;
+async function pushTo(to, text, page) {
+  if (!webpush || !KV.vapid) return 0; let n = 0;
+  const u = DB.users.get(to), pg = page || (u && u.role === 'admin' ? 'inbox' : 'issues'), unread = all('notes').filter(x => x.to === to && !x.read).length;
   for (const s of all('subs').filter(s => s.uid === to)) {
-    try { await webpush.sendNotification(s.sub, JSON.stringify({ title: 'DOMINEX', body: text, url: '/' })); }
+    try { await webpush.sendNotification(s.sub, JSON.stringify({ title: 'DOMINEX', body: String(text).slice(0, 180), url: '/?go=' + pg, unread }), { TTL: 86400, urgency: 'high' }); n++; }
     catch (e) { if (e.statusCode === 404 || e.statusCode === 410) rm('subs', s.id); }
   }
+  return n;
 }
-function notify(to, x) { if (!to) return; put('notes', { id: uid(), to, x, d: now(), read: 0 }); pushTo(to, x).catch(() => {}); }
+function notify(to, x, page) { if (!to) return; put('notes', { id: uid(), to, x, d: now(), read: 0 }); pushTo(to, x, page).catch(() => {}); }
 function notifyAdmins(x) { all('users').filter(u => u.role === 'admin').forEach(u => notify(u.id, x)); }
 
 // ---------- revenue ledger ("recette") ----------
@@ -123,6 +125,15 @@ function propView(p, v) {
   }
   return o;
 }
+// rent schedule of an active tenancy: months paid (prepaid at move-in + monthly payments) and the next due date
+function rentInfo(a) {
+  const c = a.contract, p = DB.props.get(a.pid); if (!c || a.status !== 'signed' || !p || !c.start) return null;
+  const pre = c.movein && c.movein.paid ? c.movein.months : 0;
+  const n = pre + all('tx').filter(t => t.type === 'rent' && t.pid === a.pid && t.u === a.uid && t.s === 'done').length;
+  const today = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z').getTime(), full = n >= c.months;
+  const next = full ? null : addMonths(c.start, n), days = next ? Math.round((new Date(next + 'T00:00:00Z').getTime() - today) / 864e5) : null;
+  return { id: a.id, pid: a.pid, uid: a.uid, rent: p.rent, paid: n, months: c.months, next, days, start: c.start, end: c.end || null, prepaid: pre };
+}
 function view(v) {
   const adm = isAdm(v), st = KV.settings;
   const S = { cur: v ? v.id : null, settings: adm ? st : (v && v.role === 'landlord') ? { comm: st.comm, mgmt: st.mgmt, ad: st.ad, legal: st.legal, reg: st.reg, cau: st.cau } : { reg: st.reg, cau: st.cau }, users: [], props: [], apps: [], visits: [], tx: [], issues: [], notes: [], cases: [], leads: [], rev: [], msgs: [], vapid: (KV.vapid && KV.vapid.pub) || '', pay: { momo: ENV.MOMO_NUMBER || '', orange: ENV.ORANGE_NUMBER || '' } };
@@ -130,7 +141,7 @@ function view(v) {
   const apps = all('apps').filter(a => adm || (v && (a.uid === v.id || myIds.has(a.pid))));
   const appProps = new Set(apps.map(a => a.pid));
   const props = all('props').filter(p => adm || live(p) || (v && (p.owner === v.id || p.tenants.some(t => t.u === v.id))) || appProps.has(p.id));
-  S.props = props.map(p => propView(p, v)); S.apps = apps; S.conc = all('conc').filter(c => adm || (v && c.owner === v.id));
+  S.props = props.map(p => propView(p, v)); S.apps = apps; S.rents = apps.map(rentInfo).filter(Boolean); S.bcast = adm ? all('bcast') : []; S.conc = all('conc').filter(c => adm || (v && c.owner === v.id));
   const ids = new Set(); if (v) ids.add(v.id);
   props.forEach(p => { ids.add(p.owner); if (v) p.tenants.forEach(t => t.u && ids.add(t.u)); });
   apps.forEach(a => ids.add(a.uid));
@@ -280,7 +291,7 @@ OPS.contractDecide = (u, b) => {
   if (b.ok) {
     const rent = p.rent, cau = Math.max(0, Math.round(+KV.settings.cau || 2));
     c.adm = now(); c.movein = { rent, months: c.months, rentTotal: rent * c.months, caution: rent * cau, cm: cau, total: rent * (c.months + cau), paid: 0 };
-    notify(a.uid, 'Contract ' + c.no + ' is validated. Pay ' + c.movein.total + ' XAF (rent for ' + c.months + ' months ' + c.movein.rentTotal + ' + caution of ' + cau + ' months ' + c.movein.caution + ') from your wallet to start the tenancy.');
+    notify(a.uid, 'Contract ' + c.no + ' is validated. Pay ' + c.movein.total + ' XAF (rent for ' + c.months + ' months ' + c.movein.rentTotal + ' + caution of ' + cau + ' months ' + c.movein.caution + ') from your wallet to start the tenancy.', 'rent');
     notify(p.owner, 'Contract ' + c.no + ' is validated. The tenancy starts when the tenant pays the full rent for the term and the caution.');
   } else {
     c.ls = 0; c.ts = 0; notify(a.uid, 'Contract ' + c.no + ' was returned by DOMINEX. Please sign it again.'); notify(p.owner, 'Contract ' + c.no + ' was returned by DOMINEX. Please sign it again.');
@@ -328,7 +339,7 @@ OPS.txDecide = (u, b) => {
 OPS.payRent = (u, b) => {
   needVer(u); const p = getProp(b.pid, u, false), t = p.tenants.find(x => x.u === u.id); if (!t) throw E(400, 'You are not a tenant of this home');
   const a = all('apps').find(x => x.pid === p.id && x.uid === u.id && x.status === 'signed'); if (!a) throw E(400, 'No active contract');
-  if (a.contract && a.contract.movein && a.contract.movein.paid) { const until = addMonths(a.contract.start, a.contract.movein.months); if (new Date().toISOString().slice(0, 10) < until) throw E(400, 'Your rent is already paid until ' + until + '.'); }
+  const ri = rentInfo(a); if (ri && (ri.next === null || ri.days > 31)) throw E(400, ri.next === null ? 'The rent for the whole contract is already paid.' : 'Your rent is already paid until ' + ri.next + '.');
   if ((u.bal || 0) < t.rent) throw E(400, 'Balance too low. Deposit first.');
   const owner = DB.users.get(p.owner), fee = Math.round(t.rent * KV.settings.mgmt / 100); u.bal -= t.rent; owner.bal = (owner.bal || 0) + t.rent - fee;
   const tx = { id: uid(), u: u.id, to: owner.id, type: 'rent', pid: p.id, amt: t.rent, fee, ref: 'RCP-' + crypto.randomBytes(3).toString('hex').toUpperCase(), s: 'done', d: now(), late: new Date().getDate() > ((+(t.since || '').slice(8, 10) || 1) + 3) };
@@ -366,6 +377,23 @@ OPS.caseSend = (u, b) => {
 };
 OPS.caseSet = (u, b) => { needAdm(u); const c = DB.cases.get(b.id); if (!c) throw E(404, 'Not found'); if (!['open', 'in review', 'closed'].includes(b.s)) throw E(400, 'Bad status'); c.status = b.s; if (str(b.note)) c.note = str(b.note, 300); put('cases', c); notify(c.by, 'Your legal request is ' + c.status + (c.note ? ': ' + c.note : '')); return {}; };
 OPS.satisfaction = (u, b) => { need(u); const lv = Math.round(num(b.lv)); if (lv < 0 || lv > 5) throw E(400, 'Bad level'); const p = getProp(b.pid, u, false), t = p.tenants.find(x => x.u === u.id); if (!t) throw E(403, 'Tenants only'); t.sat = { lv, d: now() }; t.satH = (t.satH || []).concat({ lv, d: now() }).slice(-12); put('props', p); return {}; };
+OPS.broadcast = (u, b) => {
+  needAdm(u); const x = str(b.x, 400); if (x.length < 3) throw E(400, 'Write the message first');
+  let to = all('users').filter(w => w.role !== 'admin' && w.status !== 'suspended'), label = 'Everyone';
+  if (b.to === 'tenants') { to = to.filter(w => w.role === 'tenant'); label = 'All tenants'; }
+  else if (b.to === 'landlords') { to = to.filter(w => w.role === 'landlord'); label = 'All landlords'; }
+  else if (b.to === 'user') { const w = DB.users.get(b.uid); if (!w || w.role === 'admin') throw E(400, 'Choose a user'); to = [w]; label = w.name; }
+  else if (b.to !== 'all') throw E(400, 'Choose who receives it');
+  if (!to.length) throw E(400, 'No one to notify');
+  to.forEach(w => notify(w.id, 'DOMINEX: ' + x)); put('bcast', { id: uid(), by: u.id, to: label, n: to.length, x, d: now() }); return { n: to.length };
+};
+OPS.remindTenant = (u, b) => {
+  need(u); const a = getApp(b.id), p = DB.props.get(a.pid); if (!(isAdm(u) || (p && p.owner === u.id))) throw E(403, 'Not allowed');
+  const r = rentInfo(a); if (!r || r.next === null) throw E(400, 'Nothing to remind'); const c = a.contract;
+  if (c.lr && now() - c.lr < 20 * 3600 * 1000) throw E(400, 'A reminder was already sent in the last 20 hours');
+  c.lr = now(); put('apps', a);
+  notify(a.uid, 'Reminder from your landlord: rent of ' + r.rent + ' XAF for ' + p.title + (r.days < 0 ? ' was due on ' + r.next + '.' : ' is due on ' + r.next + '.'), 'rent'); return {};
+};
 OPS.notesRead = u => { need(u); all('notes').filter(n => n.to === u.id && !n.read).forEach(n => { n.read = 1; put('notes', n); }); return {}; };
 
 // ---- administration ----
@@ -379,10 +407,12 @@ OPS.userDel = (u, b) => {
 OPS.settings = async (u, b) => { needAdm(u); const s = { ...KV.settings }; ['comm', 'mgmt', 'ad', 'legal', 'cau'].forEach(k => { if (b[k] != null) s[k] = Math.max(0, num(b[k])); }); s.cau = Math.min(12, Math.round(s.cau)); await kvSet('settings', s); return {}; };
 OPS.sw = async (u, b) => { needAdm(u); if (!['reg', 'auto'].includes(b.k)) throw E(400, 'Bad key'); await kvSet('settings', { ...KV.settings, [b.k]: !KV.settings[b.k] }); return {}; };
 OPS.pushSub = (u, b) => { need(u); const s = b.sub; if (!s || !s.endpoint || !s.keys) throw E(400, 'Bad subscription'); const id = crypto.createHash('sha1').update(s.endpoint).digest('hex').slice(0, 16); put('subs', { id, uid: u.id, sub: s }); return {}; };
+OPS.pushTest = async u => { need(u); const n = await pushTo(u.id, 'Test: notifications are working on this phone.', isAdm(u) ? 'inbox' : 'dash'); if (!n) throw E(400, 'This phone is not registered yet. Enable notifications first, then try again.'); return { n }; };
 OPS.pushUnsub = (u, b) => { need(u); all('subs').filter(s => s.uid === u.id && (!b.endpoint || s.sub.endpoint === b.endpoint)).forEach(s => rm('subs', s.id)); return {}; };
 
 // ---------- scheduled checks: renewal reminders and expiry ----------
 function tick() {
+  try { rentReminders(); } catch (e) { console.error('reminders', e.message); }
   for (const a of all('apps')) {
     if (a.status !== 'signed' || !a.contract || !a.contract.end) continue; const c = a.contract, p = DB.props.get(a.pid); if (!p) continue;
     const days = Math.ceil((new Date(c.end + 'T23:59:59Z').getTime() - now()) / 864e5);
@@ -395,6 +425,16 @@ function tick() {
   }
 }
 
+function rentReminders() {
+  for (const a of all('apps')) {
+    const r = rentInfo(a); if (!r || r.next === null) continue; const c = a.contract, p = DB.props.get(a.pid), tn = DB.users.get(a.uid);
+    const stage = r.days < 0 ? 'late' : r.days <= 1 ? 'd1' : r.days <= 3 ? 'd3' : r.days <= 7 ? 'd7' : null; if (!stage) continue;
+    const key = r.next + ':' + stage; if (c.rk === key) continue; c.rk = key; put('apps', a);
+    const amt = r.rent + ' XAF';
+    if (!tn || !tn.pref || tn.pref.remind !== false) notify(a.uid, stage === 'late' ? 'Your rent of ' + amt + ' for ' + p.title + ' was due on ' + r.next + '. Please pay it from your wallet.' : 'Rent of ' + amt + ' for ' + p.title + ' is due ' + (r.days <= 0 ? 'today' : r.days === 1 ? 'tomorrow' : 'in ' + r.days + ' days') + ' (' + r.next + ').', 'rent');
+    if (stage === 'late') notify(p.owner, 'Rent from ' + a.form.full + ' (' + p.title + ') is overdue since ' + r.next + '.');
+  }
+}
 // ---------- web server ----------
 const app = express(); app.set('trust proxy', 1); app.disable('x-powered-by');
 app.use(compression()); app.use(express.json({ limit: '30mb' }));
