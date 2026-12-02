@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<html lang="en" data-theme="dark"><head><script>try{var t=localStorage.getItem("dx_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DOMINEX</title><meta name="theme-color" content="#7c3aed"><meta name="color-scheme" content="dark">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/icon-192.png">
@@ -208,7 +208,7 @@ input,select,textarea{background:#0c0618;border-color:#2d1b57;color:var(--tx)}in
 .pr,.pr2{color:#d8b4fe}.cno{color:#c084fc}.note{background:#a855f71f;border-color:#a855f766}.tag.ok,.st-signed,.st-validated{background:#14b8a62e;color:#5eead4;border-color:#14b8a655}.st-meeting{background:#818cf82e;color:#c7d2fe;border-color:#818cf855}.st-submitted{background:#e879f92e;color:#f5d0fe;border-color:#e879f955}.st-rejected{background:#fb71852e;color:#fda4af;border-color:#fb718555}
 .cert{border-color:#a855f7;background:linear-gradient(180deg,#1a0b3b,#110a22)}.seal{background:linear-gradient(135deg,#7c3aed,#d946ef);color:#fff}.contract{border-left-color:#a855f7;background:#150c2b}
 .sw input:checked+i{background:linear-gradient(135deg,#7c3aed,#d946ef)}
-.sw[title="Dark mode"],.pn-th{display:none!important}
+
 .face{display:block;filter:drop-shadow(0 0 6px #0008)}.unit{position:relative}.unit .sat{position:absolute;top:4px;right:4px;line-height:0}
 .sats{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;margin:8px 0}.sbtn{flex-direction:column;gap:4px;margin:0;padding:10px 4px;background:#0c0618;border:1.5px solid #2d1b57;box-shadow:none;color:var(--tx);justify-content:center}.sbtn small{font-size:.72rem;color:var(--mu)}.sbtn.on{border-color:#c084fc;box-shadow:0 0 16px -4px #a855f7}
 .pm-r2{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--ln);font-size:.9rem}.pm-r2 b{display:flex;align-items:center;gap:6px;font-weight:600;text-align:right}
@@ -292,7 +292,7 @@ input,select,textarea,button{max-width:100%}
 .cm{display:flex;gap:8px;align-items:flex-end;max-width:92%;animation:cmIn .35s ease both}
 .cm-av{flex:none;width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#d946ef);display:grid;place-items:center;overflow:hidden;box-shadow:0 2px 8px #7c3aed55}
 .cm-av img{width:32px;height:32px;object-fit:cover}
-.cm-b{position:relative;background:var(--card,#fff);border:1px solid var(--line,#e5e0f0);border-radius:18px 18px 18px 4px;padding:9px 13px 7px;box-shadow:0 1px 4px #0002;min-width:0}
+.cm-b{position:relative;background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:18px 18px 18px 4px;padding:9px 13px 7px;box-shadow:0 1px 4px #0002;min-width:0}
 .cm.new .cm-b{background:linear-gradient(135deg,#7c3aed22,#d946ef22);border-color:#a855f7}
 .cm-w{font-size:11px;font-weight:800;letter-spacing:.03em;color:#a855f7;margin-bottom:2px}
 .cm-t{font-size:15px;line-height:1.35;overflow-wrap:anywhere}
@@ -301,6 +301,29 @@ input,select,textarea,button{max-width:100%}
 .cm-day{align-self:center;font-size:11px;font-weight:700;padding:3px 12px;border-radius:99px;background:#7c3aed22;opacity:.9;margin:6px 0 0}
 @keyframes cmIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.cm{animation:none}}
+
+/* ===== light mode ===== */
+:root[data-theme="light"] .hero button.alt,:root[data-theme="light"] .hd button.alt,:root[data-theme="light"] .bal button.alt{color:#fff;border-color:#ffffff88}
+:root[data-theme="light"]{--bg:#f6f1ff;--pn:#ffffff;--ln:#e2d6f7;--tx:#1d1537;--mu:#6b5f88;--bl:#7c3aed;--lp:#6d28d9;--bad:#c62f5a;--ok:#0f8a73;--bar:#f6f1ffee;--sh:0 14px 30px -22px #7c3aed66;--g1:#7c3aed1a;--g2:#d946ef14;--g3:#a855f71f;--pap:#fbf8ff;color-scheme:light}
+:root[data-theme="light"] body{background:radial-gradient(55% 38% at 8% 0,#c4b5fd66,transparent 70%),radial-gradient(48% 32% at 100% 6%,#f0abfc55,transparent 70%),#f6f1ff;color:var(--tx)}
+:root[data-theme="light"] aside{background:linear-gradient(190deg,#ffffff,#f1e9ff 78%);border-right:1px solid #e2d6f7;color:var(--tx)}
+:root[data-theme="light"] aside .ni{color:var(--tx)}:root[data-theme="light"] aside .ni.on{color:#fff}
+:root[data-theme="light"] button.alt{color:var(--tx);border-color:#cdb9f3;background:transparent}
+:root[data-theme="light"] .card:not(.cd),:root[data-theme="light"] .stat,:root[data-theme="light"] .fc,:root[data-theme="light"] .doc,:root[data-theme="light"] .node{border-color:#e2d6f7;box-shadow:0 12px 28px -20px #7c3aed55;background:#fff}
+:root[data-theme="light"] input,:root[data-theme="light"] select,:root[data-theme="light"] textarea{background:#fff;border-color:#d8c8f5;color:var(--tx)}
+:root[data-theme="light"] .note{background:#7c3aed14;border-color:#7c3aed55;color:var(--tx)}
+:root[data-theme="light"] .s0 .sb{background:#7c3aed1f;color:#5b21b6}:root[data-theme="light"] .s1 .sb{background:#d946ef1f;color:#a21caf}:root[data-theme="light"] .s2 .sb{background:#0891b21f;color:#0e7490}:root[data-theme="light"] .s3 .sb{background:#4f46e51f;color:#4338ca}
+:root[data-theme="light"] .pr,:root[data-theme="light"] .pr2{color:#6d28d9}:root[data-theme="light"] .cno{color:#7c3aed}
+:root[data-theme="light"] .tag.ok,:root[data-theme="light"] .st-signed,:root[data-theme="light"] .st-validated{background:#14b8a622;color:#0f766e;border-color:#14b8a666}
+:root[data-theme="light"] .cert{background:linear-gradient(180deg,#faf5ff,#fff)}:root[data-theme="light"] .contract{background:#faf5ff}
+:root[data-theme="light"] .sbtn{background:#fff;border-color:#d8c8f5}
+:root[data-theme="light"] .bar{background:#e9ddfb}
+:root[data-theme="light"] button.spec{background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from calc(var(--sa) - 22deg),#fff0 0deg,rgba(124,58,237,var(--si)) 22deg,#fff0 52deg,#fff0 360deg) border-box,linear-gradient(#7c3aed40,#7c3aed40) border-box;color:var(--tx)}
+:root[data-theme="light"] .cm-b{box-shadow:0 2px 8px -4px #7c3aed55}:root[data-theme="light"] .cm.new .cm-b{background:linear-gradient(135deg,#ede9fe,#fae8ff);border-color:#a855f7}
+:root[data-theme="light"] .cm-day{background:#7c3aed1a}
+:root[data-theme="light"] .pn-bar,:root[data-theme="light"] #top{color:var(--tx)}
+:root[data-theme="light"] .pn-i{color:var(--tx)}:root[data-theme="light"] .pn-i.on,:root[data-theme="light"] .pn-cta{color:#fff}
+:root[data-theme="light"] .pn-logo{background:linear-gradient(135deg,#7c3aed,#c026d3)}
 </style></head><body>
 <div id="shell"><aside id="side"></aside><div id="scrim" onclick="drawer()"></div><div id="col"><div id="top"></div><main id="app"></main></div></div>
 <div id="fl" class="fl"></div><div id="printview"></div>
@@ -812,7 +835,7 @@ async function vcode(email){try{await api('/api/verify',{email,code:$('#c').valu
 async function resend(email){try{const r=await api('/api/resend',{email});verify(email,r);flash('A new code was sent')}catch(e){flash(e.message,1)}}
 async function login(){const e=$('#e').value.trim().toLowerCase();try{await api('/api/login',{email:e,password:$('#w').value});await sync();const u=me();if(u.kyc==='none'&&u.role!=='admin'){CUR='dash';ident()}else{CUR='dash';dash()}pushInit()}catch(x){if(/Verify your email/.test(x.message)){try{const r=await api('/api/resend',{email:e});verify(e,r)}catch(y){flash(y.message,1)}}else flash(x.message,1)}}
 async function out(){try{await api('/api/logout')}catch(e){}await sync();CUR='vitrine';vitrine()}
-function theme(){}
+function theme(){const r=document.documentElement,n=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=n;try{localStorage.setItem('dx_theme',n)}catch(e){}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=n==='light'?'#f6f1ff':'#07040f';try{nav()}catch(e){}}
 
 // ---- identity: ID number, ID card photo, selfie, face scan ----
 function ident(){T={};const u=me();R(`<div class="card"><h2>Verify your identity</h2><p class="mu">Each ID card number can be registered only once. Your face is compared with the photo on your ID card.</p><label>National ID card number</label><input id="nic" autocomplete="off" value="${esc(u.nic||'')}"><label>Photo of your ID card (number and photo visible)</label><input type="file" accept="image/*" onchange="pick(this,'id')"><div id="pv-id"></div><label>Selfie (face scan)</label><input type="file" accept="image/*" capture="user" onchange="pick(this,'self')"><div id="pv-self"></div><button class="spec" id="idb" onclick="sendId()">Submit for verification</button><div class="mu" id="idm"></div></div>`)}
@@ -1056,7 +1079,7 @@ function pushCard(){const need_=isIOS()&&!isStandalone();let st,btn='';if(!pushO
 async function installApp(){if(DEFERRED){DEFERRED.prompt();DEFERRED=null}}
 function pushBanner(){if(!pushOk()||Notification.permission==='denied')return'';if(Notification.permission==='granted'){subscribePush();return''}
 return (isStandalone()||!isIOS())?`<div class="note">Turn on notifications to hear about applications, rent, contracts and issues. <button class="sm spec" onclick="enablePush()">Enable notifications</button></div>`:`<div class="note">Add DOMINEX to your home screen to receive notifications. ${DEFERRED?'<button class="sm spec" onclick="installApp()">Install the app</button>':'On iPhone: tap Share, then Add to Home Screen. On Android: open the browser menu, then Install app.'}</div>`}
-function nBox(u){const n=S.notes.filter(x=>x.to===u.id&&!x.read).slice(-3).reverse();return(!u.pfp&&u.role!=='admin'?`<div class="note">Add your profile picture so people can recognise you. <button class="sm" onclick="go('profile')">Add picture</button></div>`:'')+pushBanner()+(n.length?`<div class="card"><h3>New notifications</h3><div class="chat">${n.map(x=>chatMsg(x)).join('')}</div><button class="sm" onclick="go('issues')">Open</button></div>`:'')}
+function nBox(u){const n=S.notes.filter(x=>x.to===u.id&&!x.read).slice(-3).reverse();return(!u.pfp&&u.role!=='admin'?`<div class="note">Add your profile picture so people can recognise you. <button class="sm" onclick="go('profile')">Add picture</button></div>`:'')+pushBanner()}
 async function issuesRead(){try{await api('/api/op/notesRead');await sync();nav()}catch(e){}}
 
 
@@ -1115,7 +1138,7 @@ R(`<h1>Settings</h1>
 ${g?'':`<div class="card"><h3>Notifications</h3>${typeof pushCard==='function'?pushCard():''}${row('Email notifications','Emails about messages and payments.',p.mail!==false,"tp('mail')")}${row('Rent reminders','A reminder before rent is due.',p.remind!==false,"tp('remind')")}${row('Show me in the contact directory','Let verified users find and message you.',p.dir!==false,"tp('dir')")}</div>`}
 ${u.role==='admin'?`<div class="card"><h3>Platform switches</h3>${row('Open registration','Let new visitors create accounts.',S.settings.reg!==false,"sg('reg')")}${row('Auto-publish new properties','Skip admin approval for new listings.',!!S.settings.auto,"sg('auto')")}</div>`:''}
 <div class="card"><h3>Install the app</h3><p class="mu">On Android: Chrome menu, then Install app. On iPhone: Share, then Add to Home Screen. Updates arrive by themselves, you never need to reinstall.</p></div>
-<div class="card"><h3>About</h3><p class="mu">DOMINEX <span data-notr>${esc(BUILDV())}</span> | Live updates active</p>${g?`<button onclick="auth()">Log in</button>`:`<button class="alt" onclick="go('profile')">My profile</button> <button class="alt" onclick="out()">Log out</button>`}</div>`)}
+<div class="card"><h3>About</h3><p class="mu">DOMINEX</p>${g?`<button onclick="auth()">Log in</button>`:`<button class="alt" onclick="go('profile')">My profile</button> <button class="alt" onclick="out()">Log out</button>`}</div>`)}
 const BUILDV=()=>{const m=document.querySelector('meta[name=dx-build]');return m?m.content:''};
 Object.assign(ALLOW,{});for(const k in ALLOW)if(!/\bsettings\b/.test(ALLOW[k]))ALLOW[k]+=' settings';
 {const n0=nav;nav=function(){n0();const t=$('#top');if(t&&!t.querySelector('.lgb')){const b=document.createElement('button');b.className='ib lgb';b.setAttribute('data-notr','');b.setAttribute('aria-label','Language');b.textContent=LANG==='fr'?'EN':'FR';b.style.cssText='font-weight:800;font-size:12px;width:auto;padding:0 10px';b.onclick=()=>setLang(LANG==='fr'?'en':'fr');const th=t.querySelector(':scope>.sw');if(th)t.insertBefore(b,th);else{const bar=t.querySelector('.pn-bar');(bar||t).appendChild(b)}}
