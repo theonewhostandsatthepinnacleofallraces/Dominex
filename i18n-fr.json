@@ -159,7 +159,7 @@
 "Generator": "Groupe électrogène",
 "Get rent reminders, payments and contract news on your phone, even when the app is closed.": "Recevez les rappels de loyer, les paiements et les nouvelles de contrat sur votre téléphone, même quand l'application est fermée.",
 "Gold": "Or",
-"Governing law": "Loi applicable",
+"Governing law": "Droit applicable",
 "Greater returns.": "De meilleurs rendements.",
 "Ground floor": "Rez-de-chaussée",
 "Guided visits": "Visites guidées",
@@ -195,7 +195,7 @@
 "Kitchen": "Cuisine",
 "Landlord": "Bailleur",
 "Landlord entered without notice": "Le bailleur est entré sans prévenir",
-"Landlord or DOMINEX representative": "Bailleur ou représentant DOMINEX",
+"Landlord or DOMINEX representative": "Bailleur ou représentant de DOMINEX",
 "Landlord or DOMINEX, checked at the meeting": "Bailleur ou DOMINEX, vérifié lors du rendez-vous",
 "Landlord receives, each month after": "Le bailleur reçoit, chaque mois suivant",
 "Landlord receives, first month": "Le bailleur reçoit, premier mois",
@@ -214,7 +214,7 @@
 "Listing name": "Nom de l'annonce",
 "Listing published": "Annonce publiée",
 "Living rooms": "Salons",
-"Location": "Emplacement",
+"Location": "Lieu",
 "Log in": "Se connecter",
 "Log out": "Se déconnecter",
 "Main": "Principal",
@@ -230,7 +230,7 @@
 "Message sent. We will reply soon.": "Message envoyé. Nous répondrons bientôt.",
 "Method": "Méthode",
 "Minimum months asked": "Nombre de mois minimum demandé",
-"Minimum months asked by the landlord": "Nombre de mois minimum demandé par le bailleur",
+"Minimum months asked by the landlord": "Nombre minimum de mois demandé par le bailleur",
 "Minimum stay:": "Séjour minimum :",
 "Modern buildings": "Bâtiments modernes",
 "Monthly income": "Revenu mensuel",
@@ -257,7 +257,7 @@
 "New concession: it is validated once by the admin. After that, every listing you add to it appears right away.": "Nouvelle concession : elle est validée une seule fois par l'admin. Ensuite, chaque annonce que vous y ajoutez apparaît immédiatement.",
 "New concessions": "Nouvelles concessions",
 "New notifications": "Nouvelles notifications",
-"Newcomer": "Nouveau",
+"Newcomer": "Nouveau venu",
 "No": "Non",
 "No ID card image saved yet.": "Aucune image de carte d'identité enregistrée.",
 "No application here.": "Aucune candidature ici.",
@@ -334,7 +334,7 @@
 "Payment screenshot": "Capture d'écran du paiement",
 "Payments and receipts": "Paiements et reçus",
 "Payments waiting": "Paiements en attente",
-"Peaceful stay": "Séjour paisible",
+"Peaceful stay": "Jouissance paisible",
 "Period": "Période",
 "Personal reference": "Référence personnelle",
 "Phone": "Téléphone",
@@ -345,7 +345,7 @@
 "Physical meeting": "Rendez-vous physique",
 "Pick a concession, then add a room, studio...": "Choisissez une concession, puis ajoutez une chambre, un studio...",
 "Place of birth": "Lieu de naissance",
-"Planned move-in": "Emménagement prévu",
+"Planned move-in": "Entrée prévue",
 "Planned move-in date": "Date d'emménagement prévue",
 "Platform earnings": "Revenus de la plateforme",
 "Platform switches": "Réglages de la plateforme",
@@ -497,7 +497,7 @@
 "The landlord asks for a minimum stay of": "Le bailleur demande un séjour minimum de",
 "The rent is": "Le loyer est de",
 "The tenancy starts on": "La location commence le",
-"The tenant reports problems with photos or video in the app. The landlord repairs within 48 hours. Otherwise the tenant may repair and deduct the receipted cost from the rent.": "Le locataire signale les problèmes avec les photos ou la vidéo dans l'application. Le bailleur répare sous 48 heures. Sinon le locataire peut réparer et déduire du loyer le coût justifié par un reçu.",
+"The tenant reports problems with photos or video in the app. The landlord repairs within 48 hours. Otherwise the tenant may repair and deduct the receipted cost from the rent.": "Le locataire signale les problèmes avec photos ou vidéo dans l'application. Le bailleur répare sous 48 heures. Sinon, le locataire peut faire réparer et déduire du loyer le coût justifié par un reçu.",
 "There is no direct messaging. You send a prepared issue to DOMINEX, who notifies the person concerned.": "Il n'y a pas de messagerie directe. Vous envoyez un signalement préparé à DOMINEX, qui prévient la personne concernée.",
 "This browser cannot receive push notifications. Use Chrome on Android or the installed app on iPhone.": "Ce navigateur ne peut pas recevoir de notifications. Utilisez Chrome sur Android ou l'application installée sur iPhone.",
 "This image could not be read": "Cette image n'a pas pu être lue",
@@ -819,9 +819,210 @@
 "Visit": "Visite",
 "Application": "Candidature",
 "Today": "Aujourd'hui",
-"Yesterday": "Hier"
+"Yesterday": "Hier",
+"Photo of your ID card (number and photo visible)": "Photo de votre carte d'identité (numéro et photo visibles)",
+"Selfie (face scan)": "Selfie (scan du visage)",
+"Profile picture (required)": "Photo de profil (obligatoire)",
+"I have an account": "J'ai un compte",
+"View my application": "Voir ma candidature",
+"Levels": "Niveaux",
+"Units": "Unités",
+"Minimum stay": "Séjour minimum",
+"0 available": "0 disponible",
+"Open the concession": "Ouvrir la concession",
+"Add more photos (optional)": "Ajouter d'autres photos (facultatif)",
+"Rental application form": "Formulaire de demande de location",
+"A. Applicant identity": "A. Identité du candidat",
+"Sex": "Sexe",
+"Marital status": "Situation matrimoniale",
+"ID issued": "Pièce délivrée le",
+"ID expires": "Pièce expire le",
+"ID issued / expires": "Pièce délivrée / expire",
+"B. Contact and residence": "B. Contact et résidence",
+"C. Occupation and income": "C. Profession et revenus",
+"Other income": "Autres revenus",
+"Reason for moving": "Motif du déménagement",
+"D. Household and emergency contact": "D. Foyer et contact d'urgence",
+"D. Household": "D. Foyer",
+"Pets": "Animaux",
+"Emergency contact": "Contact d'urgence",
+"Relation": "Lien",
+"E. References": "E. Références",
+"F. References": "F. Références",
+"Previous landlord": "Ancien bailleur",
+"F. Declarations to prove at the physical meeting": "F. Déclarations à prouver lors du rendez-vous physique",
+"Proved": "Prouvé",
+"Not proved": "Non prouvé",
+"E. Rental details": "E. Détails de la location",
+"Move-in date": "Date d'entrée",
+"Months asked": "Mois demandés",
+"G. Declaration and signature": "G. Déclaration et signature",
+"The applicant declares the information true and agrees to prove it in person.": "Le candidat déclare que les informations sont exactes et accepte de les prouver en personne.",
+"The applicant declares that the information above is true and agrees to prove each point in person. Documents to bring: original ID card, proof of income, proof of residence, letter from the employer, two passport photos.": "Le candidat déclare que les informations ci-dessus sont exactes et accepte de prouver chaque point en personne. Documents à apporter : carte d'identité originale, justificatif de revenus, justificatif de domicile, lettre de l'employeur, deux photos d'identité.",
+"Signature": "Signature",
+"Contract negotiation file": "Dossier de négociation du contrat",
+"Meeting": "Rendez-vous",
+"Place": "Lieu",
+"Landlord phone": "Téléphone du bailleur",
+"Tenant phone": "Téléphone du locataire",
+"Tenant ID card number": "N° de carte d'identité du locataire",
+"Listed monthly rent": "Loyer mensuel affiché",
+"Term to negotiate": "Durée à négocier",
+"Agreed number of months (initial term)": "Nombre de mois convenu (durée initiale)",
+"Agreed start date": "Date de début convenue",
+"Agreed monthly rent (XAF)": "Loyer mensuel convenu (XAF)",
+"Date the term ends": "Date de fin de la durée",
+"Parties and term": "Parties et durée",
+"Starts / ends": "Début / fin",
+"on signature": "à la signature",
+"The parties first seek a solution through DOMINEX. Legal procedures are handled by the competent courts of Cameroon.": "Les parties cherchent d'abord une solution via DOMINEX. Les procédures judiciaires relèvent des tribunaux compétents du Cameroun.",
+"This contract follows the laws of Cameroon and must be reviewed by a qualified lawyer before real use.": "Ce contrat est régi par les lois du Cameroun et doit être revu par un avocat qualifié avant tout usage réel.",
+"This certificate records the demand to rent. It gives no right to the home until every declaration is proved at a physical meeting and the contract is signed by both parties.": "Ce certificat enregistre la demande de location. Il ne donne aucun droit sur le logement tant que chaque déclaration n'est pas prouvée lors d'un rendez-vous physique et que le contrat n'est pas signé par les deux parties.",
+"Every contract must be renewed for the same initial number of months when it ends. Without renewal the tenancy ends and the tenant must leave.": "Chaque contrat doit être renouvelé pour le même nombre initial de mois à son terme. Sans renouvellement, la location prend fin et le locataire doit partir.",
+"Contract term": "Durée du contrat",
+"Starts": "Début",
+"Ends": "Fin",
+"Renewals": "Renouvellements",
+"for": "pour",
+"Application selfie": "Selfie de la candidature",
+"No selfie": "Pas de selfie",
+"Compare both photos with the person in front of you at the meeting.": "Comparez les deux photos avec la personne en face de vous lors du rendez-vous.",
+"Print application (A4)": "Imprimer la candidature (A4)",
+"Print negotiation file (A4)": "Imprimer le dossier de négociation (A4)",
+"Print contract (A4)": "Imprimer le contrat (A4)",
+"Owner (landlord)": "Propriétaire (bailleur)",
+"the meeting date": "la date du rendez-vous",
+"the agreed place": "le lieu convenu"
 },
 "pat": [
+[
+"^(\\d+)% \\((\\d+) of (\\d+)\\)$",
+"$1 % ($2 sur $3)"
+],
+[
+"^(.+) \\| (Newcomer|Platinum|Gold|Silver|Bronze)$",
+"$1 | $2"
+],
+[
+"^(\\d+) level\\(s\\), (\\d+) unit\\(s\\)$",
+"$1 niveau(x), $2 logement(s)"
+],
+[
+"^(\\d+) \\((\\d+) available\\)$",
+"$1 ($2 disponible(s))"
+],
+[
+"^(.+) \\| (\\d+) room\\(s\\)$",
+"$1 | $2 chambre(s)"
+],
+[
+"^Clause\\ (.+?)\\.\\ (.+?)\\.$",
+"Article $1. $2."
+],
+[
+"^(.+?)\\ \\(the\\ landlord\\)\\ and\\ (.+?)\\ \\(the\\ tenant\\)\\ agree\\ to\\ this\\ tenancy\\.$",
+"$1 (le bailleur) et $2 (le locataire) conviennent de cette location."
+],
+[
+"^(.+), (Room|Studio|Apartment|House), (.+)$",
+"$1, $2, $3"
+],
+[
+"^The\\ rent\\ is\\ (.+?)\\ per\\ month,\\ paid\\ through\\ the\\ DOMINEX\\ wallet\\.\\ A\\ digital\\ receipt\\ is\\ issued\\ after\\ every\\ payment\\.\\ No\\ other\\ amount\\ is\\ asked\\ from\\ the\\ tenant\\ by\\ DOMINEX\\.$",
+"Le loyer est de $1 par mois, payé via le portefeuille DOMINEX. Un reçu numérique est émis après chaque paiement. DOMINEX ne demande aucun autre montant au locataire."
+],
+[
+"^The\\ tenancy\\ starts\\ on\\ (.+?)\\ for\\ an\\ initial\\ term\\ of\\ (.+?)\\ months,\\ ending\\ on\\ (.+?)\\.\\ The\\ landlord\\ asked\\ for\\ a\\ minimum\\ stay\\ of\\ (.+?)\\ months\\.$",
+"La location commence le $1 pour une durée initiale de $2 mois, se terminant le $3. Le bailleur a demandé un séjour minimum de $4 mois."
+],
+[
+"^The\\ tenancy\\ starts\\ on\\ (.+?)\\ for\\ an\\ initial\\ term\\ of\\ (.+?)\\ months\\.\\ The\\ landlord\\ asked\\ for\\ a\\ minimum\\ stay\\ of\\ (.+?)\\ months\\.$",
+"La location commence le $1 pour une durée initiale de $2 mois. Le bailleur a demandé un séjour minimum de $3 mois."
+],
+[
+"^The\\ tenancy\\ starts\\ on\\ (.+?)\\ for\\ an\\ initial\\ term\\ of\\ (.+?)\\ mois,\\ ending\\ on\\ (.+?)\\.\\ The\\ landlord\\ asked\\ for\\ a\\ minimum\\ stay\\ of\\ (.+?)\\ mois\\.$",
+"La location commence le $1 pour une durée initiale de $2 mois, se terminant le $3. Le bailleur a demandé un séjour minimum de $4 mois."
+],
+[
+"^Before\\ the\\ tenancy\\ starts\\ the\\ tenant\\ pays,\\ through\\ the\\ DOMINEX\\ wallet,\\ all\\ the\\ rent\\ for\\ the\\ (.+?)\\ agreed\\ months\\ \\((.+?)\\)\\ and\\ a\\ caution\\ of\\ (.+?)\\ months\\ of\\ rent\\.\\ DOMINEX\\ deducts\\ its\\ fees\\ and\\ credits\\ the\\ rest\\ to\\ the\\ landlord\\ wallet\\.\\ Rent\\ is\\ then\\ not\\ due\\ again\\ until\\ the\\ paid\\ months\\ end\\.\\ The\\ tenancy\\ is\\ active\\ only\\ after\\ this\\ payment\\.$",
+"Avant le début de la location, le locataire paie, via le portefeuille DOMINEX, tout le loyer des $1 mois convenus ($2) et une caution de $3 mois de loyer. DOMINEX déduit ses frais et crédite le reste sur le portefeuille du bailleur. Le loyer n'est alors plus dû avant la fin des mois payés. La location n'est active qu'après ce paiement."
+],
+[
+"^At\\ the\\ end\\ of\\ the\\ term\\ the\\ contract\\ must\\ be\\ renewed\\ through\\ DOMINEX\\ for\\ the\\ same\\ initial\\ number\\ of\\ months\\ \\((.+?)\\)\\.\\ If\\ it\\ is\\ not\\ renewed,\\ the\\ tenancy\\ ends\\ automatically\\ and\\ the\\ tenant\\ must\\ vacate\\ the\\ home,\\ which\\ is\\ then\\ considered\\ an\\ expulsion\\.$",
+"À la fin de la durée, le contrat doit être renouvelé via DOMINEX pour le même nombre initial de mois ($1). S'il n'est pas renouvelé, la location prend fin automatiquement et le locataire doit quitter le logement, ce qui est alors considéré comme une expulsion."
+],
+[
+"^Residential\\ use\\ only,\\ for\\ (.+?)\\ occupant\\(s\\)\\.\\ No\\ subletting\\ without\\ the\\ landlord\\ written\\ consent\\.$",
+"Usage d'habitation uniquement, pour $1 occupant(s). Aucune sous-location sans l'accord écrit du bailleur."
+],
+[
+"^The\\ tenant\\ declarations\\ were\\ proved\\ in\\ person\\ on\\ (.+?)\\ at\\ (.+?)\\.\\ A\\ false\\ declaration\\ is\\ grounds\\ for\\ ending\\ the\\ tenancy\\.$",
+"Les déclarations du locataire ont été prouvées en personne le $1 à $2. Une fausse déclaration est un motif de fin de la location."
+],
+[
+"^No\\.\\ (.+?)\\ \\|\\ filed\\ (.+?)$",
+"N° $1 | déposé le $2"
+],
+[
+"^No\\.\\ (.+?)\\ \\|\\ certificate\\ (.+?)$",
+"N° $1 | certificat $2"
+],
+[
+"^Certificate\\ of\\ demand\\ (.+?)\\ \\|\\ to\\ submit\\ at\\ the\\ meeting$",
+"Certificat de demande $1 | à remettre lors du rendez-vous"
+],
+[
+"^Signed\\ on\\ DOMINEX\\ (.+?)$",
+"Signé sur DOMINEX le $1"
+],
+[
+"^Signed\\ (.+?)$",
+"Signé le $1"
+],
+[
+"^Validated\\ (.+?)$",
+"Validé le $1"
+],
+[
+"^Filed\\ (.+?)$",
+"Déposé le $1"
+],
+[
+"^Date:\\ (.+?)$",
+"Date : $1"
+],
+[
+"^Applicant:\\ (.+?)$",
+"Candidat : $1"
+],
+[
+"^Landlord:\\ (.+?)$",
+"Bailleur : $1"
+],
+[
+"^Tenant:\\ (.+?)$",
+"Locataire : $1"
+],
+[
+"^Applicant,\\ typed\\ signature,\\ (.+?)$",
+"Candidat, signature saisie, $1"
+],
+[
+"^Issued\\ (.+?)\\ to$",
+"Délivré le $1 à"
+],
+[
+"^(.+) \\((\\d+) (?:days|jours) left\\)$",
+"$1 ($2 jours restants)"
+],
+[
+"^(\\d+) \\(minimum (\\d+)\\)$",
+"$1 (minimum $2)"
+],
+[
+"^Clause\\ (.+?)$",
+"Article $1"
+],
 [
 "^Identity submitted by (.+) \\((.+)\\)$",
 "Identité soumise par $1 ($2)"

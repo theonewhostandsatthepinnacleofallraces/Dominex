@@ -324,6 +324,26 @@ input,select,textarea,button{max-width:100%}
 :root[data-theme="light"] .pn-bar,:root[data-theme="light"] #top{color:var(--tx)}
 :root[data-theme="light"] .pn-i{color:var(--tx)}:root[data-theme="light"] .pn-i.on,:root[data-theme="light"] .pn-cta{color:#fff}
 :root[data-theme="light"] .pn-logo{background:linear-gradient(135deg,#7c3aed,#c026d3)}
+
+/* ===== v6 responsive + light logo ===== */
+:root[data-theme="light"] .brand{background:linear-gradient(135deg,#12062b,#3b0764);border-radius:18px;padding:6px;margin-bottom:6px}
+:root[data-theme="light"] .brand img{margin-bottom:0}
+:root[data-theme="light"] .drawer .brand,:root[data-theme="light"] aside .brand{box-shadow:0 8px 24px -12px #7c3aed}
+:root[data-theme="light"] .who div div{color:var(--mu)}
+.rate{flex-wrap:wrap}.rate b{white-space:nowrap}.rate .mu{flex:1 1 140px;min-width:0}
+.rate .lvb,.rate>span:last-child{white-space:nowrap}
+.fld{display:flex;flex-direction:column;gap:2px;min-width:0;padding:6px 0}.fld small{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}.fld b{display:block;overflow-wrap:anywhere}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 14px}
+.ft{width:100%}.ft td:first-child{padding-right:10px}.ft td:last-child{text-align:right;font-weight:700}
+.tag,.lvb,.bdg{white-space:nowrap}
+#app{max-width:100%;overflow-x:hidden}
+img,video{max-width:100%}
+.card{min-width:0}
+@media(max-width:380px){h1{font-size:1.5rem}.hd{padding:14px}.cd-tiles b{font-size:1.45rem}.cd-tiles small{font-size:.58rem}.two{grid-template-columns:1fr!important}}
+@media(min-width:760px){#app{max-width:880px;margin-left:auto;margin-right:auto}.grid2{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1100px){#app{max-width:1000px}}
+@media(max-width:640px){.pg{padding:6mm;font-size:9.5pt}.dsec td{display:block;width:100%!important;border:0;border-bottom:1px solid #ccc}.dsec td[colspan]{display:block}.dtop{flex-direction:column}.dphoto{width:26mm;height:32mm}.dsig{flex-direction:column;gap:6mm}.dhead{flex-wrap:wrap}}
+@media print{.dsec td{display:table-cell!important;width:auto!important;border:1px solid #bbb!important}.dtop{flex-direction:row!important}.dsig{flex-direction:row!important}}
 </style></head><body>
 <div id="shell"><aside id="side"></aside><div id="scrim" onclick="drawer()"></div><div id="col"><div id="top"></div><main id="app"></main></div></div>
 <div id="fl" class="fl"></div><div id="printview"></div>
@@ -702,14 +722,14 @@ b.style.setProperty('--sa',ang.toFixed(1)+'deg');b.style.setProperty('--si',(.35
 
 // ---- floating pill nav (visitors) ----
 let PNX=null,PNIN=true;
-function pillnav(){const dk=document.documentElement.dataset.theme==='dark',it=[['vitrine','Showcase'],['feed','Video feed'],['home','Browse homes']],first=PNIN;PNIN=false;
+function pillnav(){const dk=document.documentElement.dataset.theme==='dark',it=[['vitrine','Showcase'],['feed','Video feed'],['home','Browse homes'],['settings','Settings']],first=PNIN;PNIN=false;
 return`<nav class="pn ${first?'in':''}" aria-label="Main"><button class="pn-logo" aria-label="DOMINEX showcase" onclick="go('vitrine')">${HOUSE}</button><div class="pn-bar"><i class="pn-ind"></i>${it.map(([k,l])=>`<button class="pn-i ${k===CUR?'on':''}" onclick="go('${k}')">${l}</button>`).join('')}<button class="pn-i" onclick="auth()">Log in</button><button class="pn-i pn-cta" onclick="auth('reg')">Join free</button></div><label class="sw pn-th" title="Dark mode">${ic(dk?'moon':'sun',18)}<input type="checkbox" aria-label="Dark mode" ${dk?'checked':''} onchange="theme()"><i></i></label><button class="pn-burger" aria-label="Menu" aria-expanded="false" onclick="pnToggle(this)"><i></i><i></i></button><div class="pn-panel">${it.map(([k,l])=>`<button class="${k===CUR?'on':''}" onclick="go('${k}')">${l}</button>`).join('')}<button onclick="auth()">Log in</button><button class="pn-cta" onclick="auth('reg')">Join free</button></div></nav>`}
 function pnToggle(b){const n=b.closest('.pn');n.classList.toggle('open');b.setAttribute('aria-expanded',n.classList.contains('open'))}
 function pnPlace(){const bar=document.querySelector('.pn-bar'),ind=bar&&bar.querySelector('.pn-ind'),on=bar&&bar.querySelector('.pn-i.on');if(!ind)return;if(!on){ind.style.opacity=0;PNX=null;return}
 const L=on.offsetLeft,W=on.offsetWidth;ind.style.opacity=1;if(PNX&&!RM()){ind.style.transition='none';ind.style.left=PNX.l+'px';ind.style.width=PNX.w+'px';ind.getBoundingClientRect();ind.style.transition='left .5s cubic-bezier(.34,1.56,.64,1),width .5s cubic-bezier(.34,1.56,.64,1)'}else ind.style.transition='none';ind.style.left=L+'px';ind.style.width=W+'px';PNX={l:L,w:W}}
 function renderShell(M,u,g,dk){document.body.classList.toggle('guest',g);
 $('#side').innerHTML=g?'':`<div class="brand"><img src="${LOGO}" alt="DOMINEX"></div><div class="who">${av(u,40)}<div><b>${esc(u.name)}</b><div>${u.role}</div></div></div>${M[u.role].map(([k,i,l])=>`<button class="ni ${k===CUR?'on':''}" onclick="go('${k}')">${ic(i)}${l}${k==='issues'||k==='inbox'?nBadge(u):''}</button>`).join('')}<div class="grow"></div><button class="ni" onclick="out()">${ic('logout')}Log out</button>`;
-$('#top').innerHTML=g?pillnav():`<button class="ib" aria-label="Menu" onclick="drawer()">${ic('menu')}</button><b class="tt">DOMINEX</b><button class="ib" aria-label="My profile" onclick="go('profile')">${av(u,34)}</button><label class="sw" title="Dark mode">${ic(dk?'moon':'sun',18)}<input type="checkbox" aria-label="Dark mode" ${dk?'checked':''} onchange="theme()"><i></i></label>`;if(g)pnPlace()}
+$('#top').innerHTML=g?pillnav():`<button class="ib" aria-label="Menu" onclick="drawer()">${ic('menu')}</button><b class="tt">DOMINEX</b><button class="ib" aria-label="My profile" onclick="go('profile')">${av(u,34)}</button>`;if(g)pnPlace()}
 
 // ---- start every effect found in the page ----
 function initFx(root){const r=root||document;r.querySelectorAll('.el:not([data-on])').forEach(b=>{b.dataset.on=1;electric(b)});r.querySelectorAll('.cc:not([data-on])').forEach(c=>{c.dataset.on=1;carousel(c,SHOW)});r.querySelectorAll('.seg:not([data-on])').forEach(s=>{s.dataset.on=1;segPlace(s)})}
@@ -1109,8 +1129,8 @@ function tr(s){if(LANG!=='fr'||!DICT||typeof s!=='string')return s;const t=s.tri
  if(o===undefined){let x=t;for(const [a,b] of SUBS)x=x.replace(a,b);o=x}
  return lead+o+tail}
 const SEEN=new WeakMap();
-function skipN(n){const p=n.parentElement;return !p||/^(SCRIPT|STYLE|TEXTAREA|CODE)$/.test(p.tagName)||p.closest('#printview,[data-notr]')}
-function trNode(n){if(n.nodeType===3){if(skipN(n))return;const v=n.nodeValue,s=SEEN.get(n);if(s&&s.o===v||s&&s.t===v)return;if(LANG!=='fr'){return}const t=tr(v);SEEN.set(n,{o:v,t});if(t!==v)n.nodeValue=t}else if(n.nodeType===1){if(n.closest&&n.closest('#printview,[data-notr]'))return;for(const a of ['placeholder','title','aria-label','alt']){if(n.hasAttribute&&n.hasAttribute(a)){const v=n.getAttribute(a);if(LANG==='fr'){const t=tr(v);if(t!==v)n.setAttribute(a,t)}}}}}
+function skipN(n){const p=n.parentElement;return !p||/^(SCRIPT|STYLE|TEXTAREA|CODE)$/.test(p.tagName)||p.closest('[data-notr]')}
+function trNode(n){if(n.nodeType===3){if(skipN(n))return;const v=n.nodeValue,s=SEEN.get(n);if(s&&s.o===v||s&&s.t===v)return;if(LANG!=='fr'){return}const t=tr(v);SEEN.set(n,{o:v,t});if(t!==v)n.nodeValue=t}else if(n.nodeType===1){if(n.closest&&n.closest('[data-notr]'))return;for(const a of ['placeholder','title','aria-label','alt']){if(n.hasAttribute&&n.hasAttribute(a)){const v=n.getAttribute(a);if(LANG==='fr'){const t=tr(v);if(t!==v)n.setAttribute(a,t)}}}}}
 function trAll(root){if(LANG!=='fr'||!DICT)return;root=root||document.body;const w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);let n;MO&&MO.disconnect();while(n=w.nextNode())trNode(n);if(MO)MO.observe(document.body,MOC)}
 const MOC={childList:true,subtree:true,characterData:true};
 let MO=new MutationObserver(ms=>{if(LANG!=='fr'||!DICT)return;MO.disconnect();for(const m of ms){if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(n=>{if(n.nodeType===3)trNode(n);else if(n.nodeType===1){trNode(n);const w=document.createTreeWalker(n,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode())trNode(x)}})}MO.observe(document.body,MOC)});
@@ -1141,8 +1161,7 @@ ${u.role==='admin'?`<div class="card"><h3>Platform switches</h3>${row('Open regi
 <div class="card"><h3>About</h3><p class="mu">DOMINEX</p>${g?`<button onclick="auth()">Log in</button>`:`<button class="alt" onclick="go('profile')">My profile</button> <button class="alt" onclick="out()">Log out</button>`}</div>`)}
 const BUILDV=()=>{const m=document.querySelector('meta[name=dx-build]');return m?m.content:''};
 Object.assign(ALLOW,{});for(const k in ALLOW)if(!/\bsettings\b/.test(ALLOW[k]))ALLOW[k]+=' settings';
-{const n0=nav;nav=function(){n0();const t=$('#top');if(t&&!t.querySelector('.lgb')){const b=document.createElement('button');b.className='ib lgb';b.setAttribute('data-notr','');b.setAttribute('aria-label','Language');b.textContent=LANG==='fr'?'EN':'FR';b.style.cssText='font-weight:800;font-size:12px;width:auto;padding:0 10px';b.onclick=()=>setLang(LANG==='fr'?'en':'fr');const th=t.querySelector(':scope>.sw');if(th)t.insertBefore(b,th);else{const bar=t.querySelector('.pn-bar');(bar||t).appendChild(b)}}
- const s=$('#side');if(s&&!s.querySelector('.nset')&&s.children.length){const b=document.createElement('button');b.className='ni nset';b.innerHTML=ic('grid')+'Settings';b.onclick=()=>go('settings');const g=s.querySelector('.grow');s.insertBefore(b,g)}followLang()}}
+{const n0=nav;nav=function(){n0();const s=$('#side');if(s&&!s.querySelector('.nset')&&s.children.length){const b=document.createElement('button');b.className='ni nset';b.innerHTML=ic('grid')+'Settings';b.onclick=()=>go('settings');const g=s.querySelector('.grow');s.insertBefore(b,g)}followLang()}}
 
 // ---- live updates ----
 let REVN=null,BLD=BUILDV(),POLLING=false;
