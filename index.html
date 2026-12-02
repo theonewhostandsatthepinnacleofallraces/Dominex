@@ -265,6 +265,10 @@ input,select,textarea,button{max-width:100%}
 .bmini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px}
 .bmini div{padding:10px 12px;border-radius:12px;border:1px solid var(--ln);background:var(--bg)}.bmini b{display:block;font-size:1.25rem}.bmini span{font-size:.75rem;color:var(--mu)}
 .occ{height:6px;border-radius:99px;background:var(--bg);border:1px solid var(--ln);overflow:hidden;flex:1;min-width:60px}.occ i{display:block;height:100%;background:#a855f7}
+.sl:after{pointer-events:none}
+.snd{position:fixed;top:calc(72px + env(safe-area-inset-top,0px));right:12px;z-index:60;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1.5px solid #fff5;background:#000a;color:#fff;font-weight:700;font-size:.85rem;backdrop-filter:blur(6px);cursor:pointer}
+.snd svg{width:20px;height:20px}.snd.pulse{animation:sndp 1.6s infinite}
+@keyframes sndp{0%,100%{box-shadow:0 0 0 0 #a855f799}50%{box-shadow:0 0 0 8px #a855f700}}
 </style></head><body>
 <div id="shell"><aside id="side"></aside><div id="scrim" onclick="drawer()"></div><div id="col"><div id="top"></div><main id="app"></main></div></div>
 <div id="fl" class="fl"></div><div id="printview"></div>
@@ -340,11 +344,17 @@ function hl(){const c=$('#fc').value.toLowerCase(),m=+$('#fp').value||1e12,ty=$(
 
 // ---- feed (vertical video style) ----
 
-const slide=p=>{const o=U(p.owner)||{},u=me(),ph=p.photos||[],mine=o.id===u.id;return`<section class="sl">${p.video?`<video src="${p.video}" muted loop playsinline></video>`:`<div class="bg" style="background-image:url(${ph[0]||''})"></div>`}
+const slide=p=>{const o=U(p.owner)||{},u=me(),ph=p.photos||[],mine=o.id===u.id;return`<section class="sl">${p.video?`<video src="${p.video}" ${SND?'':'muted'} loop playsinline preload="metadata"></video>`:`<div class="bg" style="background-image:url(${ph[0]||''})"></div>`}
 <div class="rail">${plBtn(p,'likes',u.id)}${plBtn(p,'saved',u.id)}${mine?'':`<button aria-label="Book a visit" onclick="visit('${p.id}')">${ic('calendar',22)}</button>`}</div>
 <div class="info">${p.feat?'<span class="spon">Featured</span>':''}<h3>${esc(p.title)}</h3><div>${esc(p.type)}, ${esc(p.city)}, ${p.rooms} room(s)</div>${amHtml((p.amen||[]).slice(0,4),1)}<div class="pr2">${xaf(p.rent)} per month</div><div class="row c tap" onclick="go('profile','${o.id}')">${av(o,32)}<div>${esc(o.name)}</div></div><button onclick="go('prop','${p.id}')">View details</button></div></section>`};
-function feed(){const a=S.props.filter(live).sort((x,y)=>!!y.feat-!!x.feat);R(`<div class="feed" id="fd">${a.map(slide).join('')||'<p class="mu" style="padding:30px">No properties yet. Landlords can add one.</p>'}</div>`);
-const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(v)e.isIntersecting?v.play().catch(()=>{}):v.pause()}),{root:$('#fd'),threshold:.6});document.querySelectorAll('.sl').forEach(s=>io.observe(s))}
+let SND=false;
+const sndIc=on=>on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.500 8.500a5 5 0 0 1 0 7M18.500 5.500a9 9 0 0 1 0 13"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>';
+function sndBtn(){const b=$('#snd');if(b){b.innerHTML=sndIc(SND)+(SND?'':'Tap for sound');b.classList.toggle('pulse',!SND);b.setAttribute('aria-label',SND?'Mute':'Turn sound on')}}
+function curVid(){const f=$('#fd');if(!f)return null;const r=f.getBoundingClientRect();let best=null,bd=1e9;f.querySelectorAll('.sl').forEach(s=>{const d=Math.abs(s.getBoundingClientRect().top-r.top);if(d<bd){bd=d;best=s}});return best&&best.querySelector('video')}
+function fSnd(){SND=!SND;document.querySelectorAll('#fd video').forEach(v=>{v.muted=!SND});const v=curVid();if(v){v.muted=!SND;v.play().catch(()=>{if(SND){SND=false;v.muted=true;v.play().catch(()=>{});flash('Sound was blocked by the browser. Tap again.',1);sndBtn()}})}sndBtn()}
+function playV(v){v.muted=!SND;v.play().catch(()=>{if(!v.muted){SND=false;v.muted=true;v.play().catch(()=>{});sndBtn()}})}
+function feed(){const a=S.props.filter(live).sort((x,y)=>!!y.feat-!!x.feat);R(`${a.some(p=>p.video)?'<button class="snd pulse" id="snd" onclick="fSnd()"></button>':''}<div class="feed" id="fd">${a.map(slide).join('')||'<p class="mu" style="padding:30px">No properties yet. Landlords can add one.</p>'}</div>`);sndBtn();
+const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(v)e.isIntersecting?playV(v):v.pause()}),{root:$('#fd'),threshold:.6});document.querySelectorAll('.sl').forEach(s=>io.observe(s))}
 
 
 
@@ -505,7 +515,7 @@ return`<svg viewBox="0 0 320 320" class="map" role="img" aria-label="Neighbourin
 // ---- property page ----
 function prop(id){const p=S.props.find(x=>x.id===id);if(!p)return go('home');const u=me(),o=U(p.owner)||{},own=u.id===p.owner,ad=u.role==='admin',m=own||ad,ten=u.role==='tenant',ap=S.apps.find(a=>a.pid===id&&a.uid===u.id&&a.status!=='rejected');T={};
 R(`<button class="alt" onclick="go('${u.role==='landlord'?'myprops':ad?'admin':'home'}')">${ic('close',16)}Back</button>
-<div class="card">${p.photos.length?`<div class="gal">${p.photos.map(s=>`<img src="${s}" alt="">`).join('')}</div>`:'<div class="ph"></div>'}<h2>${esc(p.title)}${m?` <span class="tag">${p.status}</span>`:''}${live(p)?'':' <span class="tag">not available</span>'}</h2><div class="mu">${ic('pin',16)} ${esc(p.type)}, ${esc(p.city)}${p.quarter?', '+esc(p.quarter):''}${p.addr?', '+esc(p.addr):''} | ${p.rooms} room(s)</div><p>${esc(p.desc)}</p>${amHtml(p.amen)}<div class="pr">${xaf(p.rent)} per month</div><div class="mu">Minimum stay: ${p.minMonths||6} months</div>${cautionNote(p)}
+<div class="card">${p.video?`<video class="pv" src="${p.video}" controls playsinline preload="metadata"></video>`:''}${p.photos.length?`<div class="gal">${p.photos.map(s=>`<img src="${s}" alt="">`).join('')}</div>`:'<div class="ph"></div>'}<h2>${esc(p.title)}${m?` <span class="tag">${p.status}</span>`:''}${live(p)?'':' <span class="tag">not available</span>'}</h2><div class="mu">${ic('pin',16)} ${esc(p.type)}, ${esc(p.city)}${p.quarter?', '+esc(p.quarter):''}${p.addr?', '+esc(p.addr):''} | ${p.rooms} room(s)</div><p>${esc(p.desc)}</p>${amHtml(p.amen)}<div class="pr">${xaf(p.rent)} per month</div><div class="mu">Minimum stay: ${p.minMonths||6} months</div>${cautionNote(p)}
 <div class="chips">${u.role==='guest'?`<button onclick="auth('reg')">Create account to apply</button><button class="alt" onclick="visit('${p.id}')">Book a visit</button>`:''}${ten&&live(p)?(ap?`<button class="spec" onclick="go('appv','${ap.id}')">View my application</button>`:`<button class="spec" onclick="go('apply','${p.id}')">${ic('check',18)}Apply to rent</button>`)+`<button class="alt" onclick="visit('${p.id}')">Book a visit</button>`:''}${m?`<button class="alt" onclick="go('editP','${p.id}')">Edit</button>`:''}</div></div>
 ${m?`<div class="card"><h3>Earnings</h3>${feeTable(fees(p))}</div>${vis(p)}`:''}
 ${ccard(p)}
