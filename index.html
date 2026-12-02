@@ -269,6 +269,38 @@ input,select,textarea,button{max-width:100%}
 .snd{position:fixed;top:calc(72px + env(safe-area-inset-top,0px));right:12px;z-index:60;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1.5px solid #fff5;background:#000a;color:#fff;font-weight:700;font-size:.85rem;backdrop-filter:blur(6px);cursor:pointer}
 .snd svg{width:20px;height:20px}.snd.pulse{animation:sndp 1.6s infinite}
 @keyframes sndp{0%,100%{box-shadow:0 0 0 0 #a855f799}50%{box-shadow:0 0 0 8px #a855f700}}
+
+.cd{position:relative;overflow:hidden;border:0!important;color:#fff;background:linear-gradient(135deg,#0f766e,#22c55e 55%,#14b8a6);box-shadow:0 18px 40px -18px #22c55e88}
+.cd.warn{background:linear-gradient(135deg,#b45309,#f59e0b 55%,#f97316);box-shadow:0 18px 40px -18px #f59e0baa;animation:cdGlow 2.4s ease-in-out infinite}
+.cd.bad{background:linear-gradient(135deg,#9f1239,#ef4444 55%,#d946ef);box-shadow:0 18px 44px -16px #ef4444cc;animation:cdGlow 1.6s ease-in-out infinite}
+@keyframes cdGlow{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}
+.cd:before{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:#fff2;filter:blur(2px)}
+.cd-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;position:relative}
+.cd-ttl{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.cd-home{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;margin-top:2px;overflow-wrap:anywhere}
+.cd-tag{flex:0 0 auto;padding:5px 12px;border-radius:99px;background:#0003;border:1px solid #fff6;font-size:.78rem;font-weight:800;white-space:nowrap}
+.cd-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 10px;position:relative}
+.cd-tiles div{background:#0003;border:1px solid #fff4;border-radius:14px;padding:10px 4px;text-align:center;backdrop-filter:blur(4px)}
+.cd-tiles b{display:block;font-size:1.9rem;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums;font-family:'Playfair Display',serif}
+.cd-tiles small{display:block;font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;opacity:.85;margin-top:3px}
+.cd-bar{height:8px;border-radius:99px;background:#0004;overflow:hidden;position:relative}.cd-bar i{display:block;height:100%;border-radius:99px;background:#fff;box-shadow:0 0 12px #fff9}
+.cd-msg{margin:10px 0 4px;font-weight:600;position:relative}.cd-meta{font-size:.82rem;opacity:.92;position:relative}
+.cd .spec{margin-top:12px;background:#fff;color:#111;box-shadow:0 10px 24px -10px #0008}
+@media(prefers-reduced-motion:reduce){.cd,.cd.warn,.cd.bad{animation:none}}
+
+.chat{display:flex;flex-direction:column;gap:10px;margin:8px 0 22px}
+.cm{display:flex;gap:8px;align-items:flex-end;max-width:92%;animation:cmIn .35s ease both}
+.cm-av{flex:none;width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#d946ef);display:grid;place-items:center;overflow:hidden;box-shadow:0 2px 8px #7c3aed55}
+.cm-av img{width:32px;height:32px;object-fit:cover}
+.cm-b{position:relative;background:var(--card,#fff);border:1px solid var(--line,#e5e0f0);border-radius:18px 18px 18px 4px;padding:9px 13px 7px;box-shadow:0 1px 4px #0002;min-width:0}
+.cm.new .cm-b{background:linear-gradient(135deg,#7c3aed22,#d946ef22);border-color:#a855f7}
+.cm-w{font-size:11px;font-weight:800;letter-spacing:.03em;color:#a855f7;margin-bottom:2px}
+.cm-t{font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.cm-m{display:flex;justify-content:flex-end;align-items:center;gap:5px;font-size:11px;opacity:.65;margin-top:3px}
+.cm-d{width:8px;height:8px;border-radius:50%;background:#22c55e}
+.cm-day{align-self:center;font-size:11px;font-weight:700;padding:3px 12px;border-radius:99px;background:#7c3aed22;opacity:.9;margin:6px 0 0}
+@keyframes cmIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.cm{animation:none}}
 </style></head><body>
 <div id="shell"><aside id="side"></aside><div id="scrim" onclick="drawer()"></div><div id="col"><div id="top"></div><main id="app"></main></div></div>
 <div id="fl" class="fl"></div><div id="printview"></div>
@@ -284,6 +316,7 @@ const uid=()=>Math.random().toString(36).slice(2,9),xaf=n=>Math.round(n).toLocal
 
 
 let T={},AT='users';
+const LC=()=>typeof LANG!=='undefined'&&LANG==='fr'?'fr-FR':undefined;
 const U=id=>S.users.find(u=>u.id===id),me=()=>U(S.cur)||{id:'guest',role:'guest',name:'Visitor',kyc:'none'};
 function flash(t,bad){const f=$('#fl');f.textContent=t;f.className='fl on'+(bad?' bad':'');clearTimeout(flash.h);flash.h=setTimeout(()=>f.className='fl',3500)}
 
@@ -365,7 +398,7 @@ const vis=p=>{const v=S.visits.filter(x=>x.pid===p.id);return`<div class="card">
 
 
 // ---- wallet ----
-const txRow=(t,u)=>{const inn=t.type==='deposit'||t.to===u.id,rcv=(t.type==='rent'||t.type==='movein')&&t.to===u.id;return`<div class="bd"><div class="row c"><div><b>${rcv?(t.type==='movein'?'Move-in received (after commission)':'Rent received'):{deposit:'Deposit',rent:'Rent paid',movein:'Move-in (rent + caution)',withdraw:'Withdrawal',legal:'Legal cover'}[t.type]}</b> <span class="tag">${t.s}</span><div class="mu">${new Date(t.d).toLocaleString()}${t.ref?' | '+esc(t.ref):''}</div></div><b class="${inn?'g':''}">${inn?'+':'-'}${xaf(rcv?t.amt-t.fee:t.amt)}</b></div>${t.s==='done'&&['rent','movein','deposit'].includes(t.type)?`<button class="alt sm" onclick="receipt('${t.id}')">Receipt</button>`:''}</div>`};
+const txRow=(t,u)=>{const inn=t.type==='deposit'||t.to===u.id,rcv=(t.type==='rent'||t.type==='movein')&&t.to===u.id;return`<div class="bd"><div class="row c"><div><b>${rcv?(t.type==='movein'?'Move-in received (after commission)':'Rent received'):{deposit:'Deposit',rent:'Rent paid',movein:'Move-in (rent + caution)',withdraw:'Withdrawal',legal:'Legal cover'}[t.type]}</b> <span class="tag">${t.s}</span><div class="mu">${new Date(t.d).toLocaleString(LC())}${t.ref?' | '+esc(t.ref):''}</div></div><b class="${inn?'g':''}">${inn?'+':'-'}${xaf(rcv?t.amt-t.fee:t.amt)}</b></div>${t.s==='done'&&['rent','movein','deposit'].includes(t.type)?`<button class="alt sm" onclick="receipt('${t.id}')">Receipt</button>`:''}</div>`};
 function wallet(){const u=me(),tx=S.tx.filter(t=>t.u===u.id||t.to===u.id).reverse(),rented=S.props.filter(p=>p.tenants.some(t=>t.phone===u.phone));T={};
 R(`<div class="bal"><span>Wallet balance</span><b>${xaf(u.bal||0)}</b><span>${esc(u.name)}</span></div>
 <div class="card"><h3>Deposit money</h3><p class="mu">Send the amount by MTN Mobile Money or Orange Money to ${S.pay&&(S.pay.momo||S.pay.orange)?'MTN '+(S.pay.momo||'-')+' or Orange '+(S.pay.orange||'-'):'the DOMINEX number given by your administrator'}, then upload the payment screenshot. An admin confirms it and credits your wallet.</p><label>Method</label>${seg('dm',['MTN Mobile Money','Orange Money'],'MTN Mobile Money')}<label>Amount (XAF)</label><input id="da" type="number"><label>Transaction reference</label><input id="dr"><label>Payment screenshot</label><input type="file" accept="image/*" onchange="pick(this,'pr')"><div id="pv-pr"></div><button onclick="dep()">Submit deposit</button></div>
@@ -383,14 +416,23 @@ const I={star:'M12 3l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.8 6.1 21l1.2-6.5L2.5 9.9 
 const ic=(n,s=20)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]}"/></svg>`;
 
 // ---- rent countdown, tenant board, notifications, receipts ----
-const dLeft=d=>Math.round((new Date(d+'T00:00:00Z')-new Date(new Date().toISOString().slice(0,10)+'T00:00:00Z'))/864e5);
+const lDay=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dLeft=d=>Math.round((new Date(d+'T00:00:00Z')-new Date(lDay()+'T00:00:00Z'))/864e5);
 const rtag=r=>r.next===null?['Fully paid','ok']:r.days<0?['Overdue '+(-r.days)+' d','bad']:r.days===0?['Due today','warn']:r.days<=7?['Due in '+r.days+' d','warn']:['Due in '+r.days+' d','ok'];
-const dTxt=n=>n===0?'today':n===1?'tomorrow':n>1?'in '+n+' days':(-n)+' days ago';
-function rentCd(r,btn=1){const p=S.props.find(x=>x.id===r.pid)||{},ed=r.end?dLeft(r.end):null,full=r.next===null,k=full?(ed!==null&&ed<=30?'warn':'ok'):rtag(r)[1],lab=full?(ed!==null&&ed<=30?'Renew soon':'Rent paid'):rtag(r)[0];
-const tot=r.end&&r.start?Math.max(1,dLeft(r.end)-dLeft(r.start)):1,pct=full?Math.round(Math.max(0,Math.min(100,(1-(ed||0)/tot)*100))):Math.round((30-Math.max(0,Math.min(30,r.days)))/30*100);
-return`<div class="card rcd ${k}"><div class="row c"><h3>${full?'Rent and contract':'Next rent'} | ${esc(p.title||'')}</h3><span class="rt ${k}">${lab}</span></div>
-${full?`<div class="big">${ed===null?'Paid':ed<0?'Ended':ed+(ed===1?' day':' days')}</div><div class="bar"><i style="width:${pct}%"></i></div><p class="mu">Rent for the whole contract is paid (${r.paid} of ${r.months} months).${ed!==null?' Contract ends '+dTxt(ed)+' ('+esc(r.end)+').':''} Renew before it ends to stay.</p>`:`<div class="big">${r.days<0?(-r.days)+' days late':r.days===0?'Today':r.days+(r.days===1?' day':' days')}</div><div class="bar"><i style="width:${pct}%"></i></div><p class="mu">${xaf(r.rent)} due on <b>${esc(r.next)}</b> | ${r.paid} of ${r.months} months paid${ed!==null?'<br>Contract ends '+dTxt(ed)+' ('+esc(r.end)+').':''}</p>`}
-${btn&&!full&&r.days<=31?`<button class="spec" onclick="go('rent')">${ic('wallet',18)}Pay rent</button>`:''}</div>`}
+const dTxt=n=>LANG==='fr'?(n===0?"aujourd'hui":n===1?'demain':n>1?'dans '+n+' jours':'il y a '+(-n)+' jours'):(n===0?'today':n===1?'tomorrow':n>1?'in '+n+' days':(-n)+' days ago');
+function cdTiles(due,mode){return`<div class="cd-tiles" data-due="${due}" data-mode="${mode}"><div><b data-u="d">0</b><small>${tr('days')}</small></div><div><b data-u="h">00</b><small>${tr('hours')}</small></div><div><b data-u="m">00</b><small>${tr('min')}</small></div><div><b data-u="s">00</b><small>${tr('sec')}</small></div></div>`}
+function cdTick(){document.querySelectorAll('.cd-tiles[data-due]').forEach(e=>{const m=e.dataset.mode,t0=new Date(e.dataset.due+(m==='end'?'T23:59:59':'T00:00:00')).getTime();let d=t0-Date.now();const late=d<0&&m!=='end';if(late)d=-d;else if(d<0)d=0;const s=Math.floor(d/1000),v={d:Math.floor(s/86400),h:String(Math.floor(s%86400/3600)).padStart(2,'0'),m:String(Math.floor(s%3600/60)).padStart(2,'0'),s:String(s%60).padStart(2,'0')};e.querySelectorAll('[data-u]').forEach(x=>{const n=String(v[x.dataset.u]);if(x.textContent!==n)x.textContent=n});const c=e.closest('.cd');if(c&&m==='due'){c.classList.toggle('bad',late)}})}
+setInterval(cdTick,1000);
+function rentCd(r,btn=1){const p=S.props.find(x=>x.id===r.pid)||{},ed=r.end?dLeft(r.end):null,full=r.next===null,dl=r.next?dLeft(r.next):null,late=!full&&dl<0,k=full?(ed!==null&&ed<=30?'warn':'ok'):late?'bad':dl<=7?'warn':'ok';
+const tot=r.end&&r.start?Math.max(1,dLeft(r.end)-dLeft(r.start)):1,pct=full?Math.round(Math.max(0,Math.min(100,(1-(ed||0)/tot)*100))):Math.round((30-Math.max(0,Math.min(30,dl)))/30*100);
+const head=full?(ed!==null&&ed<=30?tr('Renew soon'):tr('Rent paid')):late?tr('Overdue')+' '+(-dl)+' '+tr('d'):dl===0?tr('Due today'):tr('Due in')+' '+dl+' '+tr('d');
+const msg=full?tr('Rent for the whole contract is paid. Renew before it ends to stay.'):late?tr('Your rent is late. Pay now to keep your good tenant rating.'):dl<=3?tr('Almost time. Make sure your wallet is ready.'):dl<=7?tr('Rent is due soon. Top up your wallet if needed.'):tr('You are on track. Pay on time to keep a high rating.');
+return`<div class="card cd ${k}"><div class="cd-top"><div><div class="cd-ttl">${full?tr('Contract countdown'):late?tr('Rent late by'):tr('Next rent in')}</div><div class="cd-home">${esc(p.title||'')}</div></div><span class="cd-tag">${head}</span></div>
+${full?(r.end?cdTiles(r.end,'end'):''):cdTiles(r.next,'due')}
+<div class="cd-bar"><i style="width:${pct}%"></i></div>
+<p class="cd-msg">${msg}</p>
+<div class="cd-meta">${full?`${r.paid} ${tr('of')} ${r.months} ${tr('months paid')}${r.end?' | '+tr('Contract ends')+' '+esc(r.end):''}`:`<b>${xaf(r.rent)}</b> ${tr('due on')} <b>${esc(r.next)}</b> | ${r.paid} ${tr('of')} ${r.months} ${tr('months paid')}`}</div>
+${btn&&!full&&dl<=31?`<button class="spec" onclick="go('rent')">${ic('wallet',18)}${tr('Pay rent')}</button>`:''}</div>`}
 const rentCards=u=>S.rents.filter(r=>r.uid===u.id).map(rentCd).join('');
 
 
@@ -418,11 +460,11 @@ const b=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'te
 
 function inbox(){const u=me(),N=S.notes.filter(n=>n.to===u.id).slice().reverse(),B=S.bcast.slice().reverse(),us=S.users.filter(x=>x.role!=='admin');
 R(hd('Notifications','Write to your users and read yours','bell')+`<div class="card"><h3>Send a notification</h3><label>Send to</label><select id="bt" onchange="$('#bu').style.display=this.value==='user'?'':'none'"><option value="all">Everyone</option><option value="tenants">All tenants</option><option value="landlords">All landlords</option><option value="user">One person</option></select><select id="bu" style="display:none">${us.map(x=>`<option value="${x.id}">${esc(x.name)} (${x.role})</option>`).join('')}</select><label>Message</label><textarea id="bx" rows="4" maxlength="400" oninput="$('#bc').textContent=this.value.length+' / 400'" placeholder="Example: Maintenance of the platform tonight from 10 pm."></textarea><div class="mu" id="bc">0 / 400</div><button onclick="sendB()">${ic('bell',18)}Send now</button><p class="mu">Users see it in their notifications and get a phone push if they enabled it.</p></div>
-<h3>Sent</h3>${B.map(b=>`<div class="card"><div>${esc(b.x)}</div><div class="mu">To ${esc(b.to)} (${b.n}) | ${new Date(b.d).toLocaleString()}</div></div>`).join('')||'<p class="mu">Nothing sent yet.</p>'}<h3>My notifications</h3>${N.map(n=>`<div class="card"><div>${esc(n.x)}</div><div class="mu">${new Date(n.d).toLocaleString()}${n.read?'':' | new'}</div></div>`).join('')||'<p class="mu">No notification.</p>'}`);issuesRead()}
+<h3>Sent</h3>${B.map(b=>`<div class="card"><div>${esc(b.x)}</div><div class="mu">To ${esc(b.to)} (${b.n}) | ${new Date(b.d).toLocaleString(LC())}</div></div>`).join('')||'<p class="mu">Nothing sent yet.</p>'}<h3>My notifications</h3>${chatList(N)}`);issuesRead()}
 async function sendB(){const x=$('#bx').value.trim();if(x.length<3)return flash('Write the message first',1);try{const r=await op('broadcast',{to:$('#bt').value,uid:$('#bu').value,x});inbox();flash('Sent to '+r.n+' user'+(r.n>1?'s':''))}catch(e){}}
 
 function receipt(id){const t=S.tx.find(x=>x.id===id);if(!t)return;const me_=me(),a=U(t.u)||{name:'-'},b=t.to?U(t.to)||{name:'-'}:{name:'DOMINEX'},p=S.props.find(x=>x.id===t.pid),lab={deposit:'Wallet deposit',rent:'Rent payment',movein:'Move-in payment (rent + caution)',withdraw:'Withdrawal',legal:'Legal cover'}[t.type]||t.type,e=esc,seeFee=me_.role==='admin'||t.to===me_.id;
-const rows=[[['Type',e(lab)],['Date',e(new Date(t.d).toLocaleString())]],[['Paid by',e(a.name)],['Received by',e(b.name)]]];if(p)rows.push([['Home',e(p.title),2]]);
+const rows=[[['Type',e(lab)],['Date',e(new Date(t.d).toLocaleString(LC()))]],[['Paid by',e(a.name)],['Received by',e(b.name)]]];if(p)rows.push([['Home',e(p.title),2]]);
 if(t.type==='movein')rows.push([['Rent for the term',xaf(t.rent)],['Caution',xaf(t.caution)]]);
 rows.push([['Amount',`<b>${xaf(t.amt)}</b>`],['Status',e(t.s)]]);if(seeFee&&t.fee)rows.push([['DOMINEX fees deducted',xaf(t.fee)],['Credited to landlord',xaf(t.amt-t.fee)]]);
 showPrint('<div class="pg">'+dhead('Payment receipt',e(t.ref||''))+dsec('Receipt',rows)+'<p style="margin-top:14px">Issued by DOMINEX. Keep this receipt as proof of payment.</p></div>')}
@@ -460,7 +502,7 @@ function visit(pid){if(S.cur&&!ok(me()))return gate();const p=S.props.find(x=>x.
 
 // ================= v4: role spaces, applications, contracts, legal cover, trees =================
 const live=p=>p.status==='approved'&&p.avail!==false;
-const fmt=d=>new Date(d).toLocaleDateString();
+const fmt=d=>new Date(d).toLocaleDateString(LC());
 const hd=(t,s,i)=>`<div class="hd"><div class="hi">${ic(i,26)}</div><div><h1>${t}</h1><p>${s}</p></div></div>`;
 const tav=t=>({name:t.name,selfie:((t.u&&U(t.u))||{}).pfp||t.selfie});
 const DECL=['Identity and ID card','Occupation and employer','Monthly income','Number of occupants','Previous landlord reference','Personal reference'];
@@ -674,7 +716,7 @@ function nBadge(u){const c=S.notes.filter(x=>x.to===u.id&&!x.read).length;return
 // ---- prepared issues: user -> admin -> concerned party ----
 const SIGS=[['LEAK','Water leak','tenant',48],['DOOR','Broken door or lock','tenant',48],['POWER','Electricity problem','tenant',48],['WATER','No running water','tenant',48],['ENTRY','Landlord entered without notice','tenant',0],['NEIGH','Disturbance from neighbours','tenant',0],['UNPAID','Rent not received','landlord',0],['DAMAGE','Property damage by the tenant','landlord',0],['MISUSE','Home used against the contract','landlord',0],['DONE','Repair completed','landlord',0],['NOISE','Noise complaint','both',0]];
 const sigFor=r=>SIGS.filter(s=>s[2]===r||s[2]==='both');
-const iCard=(i,u)=>{const p=S.props.find(x=>x.id===i.pid)||{},late=i.due&&i.status!=='resolved'&&Date.now()>i.due;return`<div class="card"><div class="row c"><div><b>${esc(i.label)}</b><div class="mu">${esc(p.title)} | ${fmt(i.d)}</div></div><span class="tag st-${i.status==='resolved'?'signed':i.status==='sent'?'submitted':'meeting'}">${i.status}</span></div>${i.note?`<p>${esc(i.note)}</p>`:''}${i.due?`<div class="mu">${late?'Repair deadline passed':'Repair deadline'}: ${new Date(i.due).toLocaleString()}</div>`:''}${i.adm?`<div class="note">DOMINEX: ${esc(i.adm)}</div>`:''}</div>`};
+const iCard=(i,u)=>{const p=S.props.find(x=>x.id===i.pid)||{},late=i.due&&i.status!=='resolved'&&Date.now()>i.due;return`<div class="card"><div class="row c"><div><b>${esc(i.label)}</b><div class="mu">${esc(p.title)} | ${fmt(i.d)}</div></div><span class="tag st-${i.status==='resolved'?'signed':i.status==='sent'?'submitted':'meeting'}">${i.status}</span></div>${i.note?`<p>${esc(i.note)}</p>`:''}${i.due?`<div class="mu">${late?'Repair deadline passed':'Repair deadline'}: ${new Date(i.due).toLocaleString(LC())}</div>`:''}${i.adm?`<div class="note">DOMINEX: ${esc(i.adm)}</div>`:''}</div>`};
 
 function report(){const u=me(),ll=u.role==='landlord',mine=ll?S.props.filter(p=>p.owner===u.id&&p.tenants.length):S.props.filter(p=>p.tenants.some(t=>t.u===u.id||t.phone===u.phone));
 if(!mine.length)return R(hd('Report an issue','Only for homes with a signed tenancy','bell')+`<div class="note">You can report an issue once a tenancy is signed.</div><button class="alt" onclick="go('issues')">Back</button>`);
@@ -731,8 +773,8 @@ const adm={
 users:()=>S.users.filter(u=>u.role!=='admin').map(u=>`<div class="card"><div class="row c">${av(u)}<div><b>${esc(u.name)}</b> <span class="tag">${u.role}</span><div class="mu">${esc(u.email)} | ${esc(u.phone)}<br>ID ${esc(u.nic||'none')}${u.role==='tenant'?' | rating '+rate(u).score.toFixed(1):''} | <span class="tag">${u.kyc}</span> <span class="tag">${u.status}</span></div></div></div>${u.idimg?`<div class="two"><div><div class="mu">ID card</div><img class="pv" src="${u.idimg}" alt="ID"></div><div><div class="mu">Selfie</div><img class="pv" src="${u.selfie}" alt="Selfie"></div></div>`:''}<div class="chips"><button class="sm" onclick="kyc('${u.id}','verified')">Approve ID</button><button class="alt sm" onclick="kyc('${u.id}','rejected')">Reject ID</button><label class="sw">Active<input type="checkbox" ${u.status==='active'?'checked':''} onchange="susp('${u.id}')"><i></i></label><button class="alt sm" onclick="go('profile','${u.id}')">Profile</button><button class="alt sm" onclick="delU('${u.id}')">Delete</button></div></div>`).join('')||'<p class="mu">No users.</p>',
 props:()=>'<button onclick="go(\'add\')">'+ic('plus',18)+'Upload property</button>'+S.props.map(p=>`<div class="card"><b>${esc(p.title)}</b> <span class="tag">${p.status}</span><div class="mu">${esc(p.city)} | ${xaf(p.rent)} | owner ${esc((U(p.owner)||{}).name)} | ${p.tenants.length} tenant(s)</div><div class="chips"><label class="sw">Published<input type="checkbox" ${p.status==='approved'?'checked':''} onchange="pubP('${p.id}')"><i></i></label><label class="sw">Featured<input type="checkbox" ${p.feat?'checked':''} onchange="featP('${p.id}')"><i></i></label><button class="alt sm" onclick="go('prop','${p.id}')">Open</button><button class="alt sm" onclick="go('editP','${p.id}')">Edit</button><button class="alt sm" onclick="delP('${p.id}')">Delete</button></div></div>`).join('')||'<p class="mu">No properties.</p>',
 tenants:()=>S.props.flatMap(p=>p.tenants.map(t=>`<div class="card"><div class="row c">${av(t,56)}<div><b>${esc(t.name)}</b><div class="mu">${esc(t.phone)} | ${esc(p.title)}<br>Since ${esc(t.since)} | ${xaf(t.rent)}</div></div><button class="alt sm" onclick="delT('${p.id}','${t.id}',1)">Remove</button></div></div>`)).join('')||'<p class="mu">No tenant profiles.</p>',
-msgs:()=>S.leads.map(l=>`<div class="card"><div class="mu">${esc(l.n)} | ${esc(l.p)} | website visitor</div>${esc(l.x)}</div>`).join('')+S.msgs.map(m=>`<div class="card"><div class="mu">${esc((U(m.f)||{}).name)} to ${esc((U(m.t)||{}).name)} | ${new Date(m.d).toLocaleString()}</div>${esc(m.x)}<br><button class="alt sm" onclick="S.msgs=S.msgs.filter(x=>x.id!=='${m.id}');save();admin('msgs')">Delete</button></div>`).join('')||'<p class="mu">No messages.</p>',
-issues:()=>S.issues.slice().reverse().map(i=>{const p=S.props.find(x=>x.id===i.pid)||{},by=U(i.by)||{},ag=U(i.against)||{name:i.tn||'-'};return`<div class="card"><b>${esc(i.label)}</b> <span class="tag st-${i.status==='resolved'?'signed':i.status==='sent'?'submitted':'meeting'}">${i.status}</span><div class="mu">${esc(p.title)} | from ${esc(by.name)} (${by.role}) | concerning ${esc(ag.name)}${i.due?' | due '+new Date(i.due).toLocaleString():''}</div>${i.note?`<p>${esc(i.note)}</p>`:''}<input id="ia${i.id}" placeholder="Note to the people concerned" value="${esc(i.adm)}"><div class="chips"><button class="sm" onclick="iAct('${i.id}','notify')">Notify the other party</button><button class="alt sm" onclick="iAct('${i.id}','up')">Resolve, upheld</button><button class="alt sm" onclick="iAct('${i.id}','dis')">Resolve, dismissed</button></div></div>`}).join('')||'<p class="mu">No issue.</p>',
+msgs:()=>S.leads.map(l=>`<div class="card"><div class="mu">${esc(l.n)} | ${esc(l.p)} | website visitor</div>${esc(l.x)}</div>`).join('')+S.msgs.map(m=>`<div class="card"><div class="mu">${esc((U(m.f)||{}).name)} to ${esc((U(m.t)||{}).name)} | ${new Date(m.d).toLocaleString(LC())}</div>${esc(m.x)}<br><button class="alt sm" onclick="S.msgs=S.msgs.filter(x=>x.id!=='${m.id}');save();admin('msgs')">Delete</button></div>`).join('')||'<p class="mu">No messages.</p>',
+issues:()=>S.issues.slice().reverse().map(i=>{const p=S.props.find(x=>x.id===i.pid)||{},by=U(i.by)||{},ag=U(i.against)||{name:i.tn||'-'};return`<div class="card"><b>${esc(i.label)}</b> <span class="tag st-${i.status==='resolved'?'signed':i.status==='sent'?'submitted':'meeting'}">${i.status}</span><div class="mu">${esc(p.title)} | from ${esc(by.name)} (${by.role}) | concerning ${esc(ag.name)}${i.due?' | due '+new Date(i.due).toLocaleString(LC()):''}</div>${i.note?`<p>${esc(i.note)}</p>`:''}<input id="ia${i.id}" placeholder="Note to the people concerned" value="${esc(i.adm)}"><div class="chips"><button class="sm" onclick="iAct('${i.id}','notify')">Notify the other party</button><button class="alt sm" onclick="iAct('${i.id}','up')">Resolve, upheld</button><button class="alt sm" onclick="iAct('${i.id}','dis')">Resolve, dismissed</button></div></div>`}).join('')||'<p class="mu">No issue.</p>',
 ctr:()=>S.apps.filter(a=>a.status==='validated'&&a.contract).map(a=>{const p=S.props.find(x=>x.id===a.pid)||{},c=a.contract,w=c.adm?'Awaiting move-in payment':c.ls&&c.ts?'To validate':!c.ls&&!c.ts?'Waiting for both signatures':!c.ls?'Waiting for landlord signature':'Waiting for tenant signature';return`<div class="card"><div class="row c"><div><b>${esc(c.no)}</b><div class="mu">${esc(p.title)} | ${esc(a.form.full)}<br>${c.months} months | rent ${xaf(p.rent)}</div></div><span class="tag">${w}</span></div><div class="chips"><button class="alt sm" onclick="go('appv','${a.id}')">Open contract</button>${c.ls&&c.ts&&!c.adm?`<button class="sm" onclick="ctrD('${a.id}',1)">${ic('check',16)}Sign and validate</button><button class="alt sm" onclick="ctrD('${a.id}',0)">Return</button>`:''}</div></div>`}).join('')||'<p class="mu">No contract in progress.</p>',
 apps:()=>S.apps.map(a=>{const p=S.props.find(x=>x.id===a.pid)||{};return`<div class="card tap" onclick="go('appv','${a.id}')"><div class="row c">${av({name:a.form.full,selfie:a.form.selfie},46)}<div><b>${esc(a.form.full)}</b><div class="mu">${esc(p.title)} | ${esc(a.cert)}</div></div><span class="tag st-${a.status}">${STa(a)}</span></div></div>`}).join('')||'<p class="mu">No applications.</p>',
 legal:()=>S.cases.map(c=>{const p=S.props.find(x=>x.id===c.pid)||{};return`<div class="card"><b>${esc(c.type)}</b> <span class="tag">${c.status}</span><div class="mu">${esc(p.title)} | ${esc((U(c.by)||{}).name)} | ${c.insured?'covered by legal cover':'no legal cover'}</div><p>${esc(c.text)}</p>${c.note?`<div class="note">${esc(c.note)}</div>`:''}<input id="cn${c.id}" placeholder="Note to the parties"><div class="chips"><button class="sm" onclick="cst('${c.id}','in review')">In review</button><button class="alt sm" onclick="cst('${c.id}','closed')">Close</button></div></div>`}).join('')||'<p class="mu">No legal cases.</p>',
@@ -752,7 +794,7 @@ function admin(t){if(me().role!=='admin')return;if(t)AT=t;const c=$('#adc');if(c
 const LOGO='/logo.png';
 let S={cur:null,settings:{},users:[],conc:[],props:[],apps:[],visits:[],tx:[],issues:[],notes:[],cases:[],leads:[],rev:[],msgs:[],vapid:'',pay:{}};
 function save(){}
-async function sync(){try{const r=await fetch('/api/state',{cache:'no-store'});S=await r.json();try{const n=S.cur?S.notes.filter(x=>x.to===S.cur&&!x.read).length:0;if(navigator.setAppBadge)n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}}catch(e){flash('Cannot reach the server',1)}}
+async function sync(){try{const r=await fetch('/api/state',{cache:'no-store'});S=await r.json();(S.rents||[]).forEach(x=>{if(x.next)x.days=dLeft(x.next)});try{const n=S.cur?S.notes.filter(x=>x.to===S.cur&&!x.read).length:0;if(navigator.setAppBadge)n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}}catch(e){flash('Cannot reach the server',1)}}
 async function api(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'Something went wrong');e.status=r.status;throw e}return j}
 async function op(name,body){try{const j=await api('/api/op/'+name,body);await sync();return j}catch(e){if(e.status===401){await sync();CUR='vitrine';vitrine();flash('Please log in again',1);throw e}flash(e.message,1);throw e}}
 const dummy=0;
@@ -998,7 +1040,7 @@ return`<div class="stats"><div class="stat s2"><span class="sb">${ic('coin',22)}
 <div class="card"><h3>Where the money comes from</h3>${Object.keys(RVT).map(k=>{const s=sum(rec.filter(r=>r.type===k)),d=sum(due.filter(r=>r.type===k));return`<div class="rvb"><div class="row c"><div><b>${RVT[k][0]}</b><div class="mu">${RVT[k][1]}</div></div><b>${xaf(s)}</b></div><div class="bar"><i style="width:${tot?Math.round(s/tot*100):0}%"></i></div>${d?`<div class="mu">${xaf(d)} still due</div>`:''}</div>`}).join('')}</div>
 <div class="card"><label>Origin</label>${seg('rvt',[['all','All'],...Object.keys(RVT).map(k=>[k,RVT[k][0]])],RV.t,'rvT')}<label>Period</label>${seg('rvp',[['all','All time'],['30','Last 30 days'],...mo.slice(0,4).map(m=>[m,m])],RV.p,'rvP')}</div><div id="rvl"></div>`}
 function rvDraw(){const L=(S.rev||[]).slice().sort((a,b)=>b.d-a.d).filter(r=>(RV.t==='all'||r.type===RV.t)&&(RV.p==='all'||(RV.p==='30'?Date.now()-r.d<30*864e5:new Date(r.d).toISOString().slice(0,7)===RV.p)));const t=L.filter(r=>r.status==='received').reduce((s,x)=>s+x.amt,0);
-$('#rvl').innerHTML=`<div class="card"><h3>Entries (${L.length}) | received ${xaf(t)}</h3>${L.map(r=>`<div class="bd"><div class="row c"><div><b>${RVT[r.type]?RVT[r.type][0]:esc(r.type)}</b> <span class="tag ${r.status==='received'?'ok':''}">${r.status}</span><div class="mu">${new Date(r.d).toLocaleString()}<br>${rvSrc(r)}</div></div><b>${xaf(r.amt)}</b></div></div>`).join('')||'<p class="mu">No entry for this filter.</p>'}</div>`}
+$('#rvl').innerHTML=`<div class="card"><h3>Entries (${L.length}) | received ${xaf(t)}</h3>${L.map(r=>`<div class="bd"><div class="row c"><div><b>${RVT[r.type]?RVT[r.type][0]:esc(r.type)}</b> <span class="tag ${r.status==='received'?'ok':''}">${r.status}</span><div class="mu">${new Date(r.d).toLocaleString(LC())}<br>${rvSrc(r)}</div></div><b>${xaf(r.amt)}</b></div></div>`).join('')||'<p class="mu">No entry for this filter.</p>'}</div>`}
 
 // ---- notifications (web push) and installation ----
 let DEFERRED=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFERRED=e});
@@ -1014,7 +1056,7 @@ function pushCard(){const need_=isIOS()&&!isStandalone();let st,btn='';if(!pushO
 async function installApp(){if(DEFERRED){DEFERRED.prompt();DEFERRED=null}}
 function pushBanner(){if(!pushOk()||Notification.permission==='denied')return'';if(Notification.permission==='granted'){subscribePush();return''}
 return (isStandalone()||!isIOS())?`<div class="note">Turn on notifications to hear about applications, rent, contracts and issues. <button class="sm spec" onclick="enablePush()">Enable notifications</button></div>`:`<div class="note">Add DOMINEX to your home screen to receive notifications. ${DEFERRED?'<button class="sm spec" onclick="installApp()">Install the app</button>':'On iPhone: tap Share, then Add to Home Screen. On Android: open the browser menu, then Install app.'}</div>`}
-function nBox(u){const n=S.notes.filter(x=>x.to===u.id&&!x.read).slice(-3).reverse();return(!u.pfp&&u.role!=='admin'?`<div class="note">Add your profile picture so people can recognise you. <button class="sm" onclick="go('profile')">Add picture</button></div>`:'')+pushBanner()+(n.length?`<div class="card"><h3>New notifications</h3>${n.map(x=>`<div class="bd">${esc(x.x)}</div>`).join('')}<button class="sm" onclick="go('issues')">Open</button></div>`:'')}
+function nBox(u){const n=S.notes.filter(x=>x.to===u.id&&!x.read).slice(-3).reverse();return(!u.pfp&&u.role!=='admin'?`<div class="note">Add your profile picture so people can recognise you. <button class="sm" onclick="go('profile')">Add picture</button></div>`:'')+pushBanner()+(n.length?`<div class="card"><h3>New notifications</h3><div class="chat">${n.map(x=>chatMsg(x)).join('')}</div><button class="sm" onclick="go('issues')">Open</button></div>`:'')}
 async function issuesRead(){try{await api('/api/op/notesRead');await sync();nav()}catch(e){}}
 
 
@@ -1029,8 +1071,71 @@ R(hd(ll?'Legal cover':'Legal help',ll?'Optional insurance-like service':'Ask DOM
 +(mine.map(p=>`<div class="card"><div class="row c"><div><b>${esc(p.title)}</b>${ll?`<div class="mu">${p.legal&&p.legal.on?'Covered':'Not covered'}</div>`:''}</div>${ll?`<label class="sw">Legal cover<input type="checkbox" ${p.legal&&p.legal.on?'checked':''} onchange="togL('${p.id}')"><i></i></label>`:''}</div><button class="sm" onclick="caseForm('${p.id}')">${ll?'Open a legal case':'Ask for legal help'}</button></div>`).join('')||'<p class="mu">No concession yet.</p>')
 +`<h3>Requests</h3>${cs.map(c=>`<div class="card"><b>${esc(c.type)}</b> <span class="tag">${c.status}</span><div class="mu">${esc((S.props.find(p=>p.id===c.pid)||{}).title)} | ${fmt(c.d)}</div><p>${esc(c.text)}</p>${c.note?`<div class="note">${esc(c.note)}</div>`:''}</div>`).join('')||'<p class="mu">No request.</p>'}`)}
 function issues(){const u=me(),L=S.issues.filter(i=>i.by===u.id||(i.against===u.id&&i.status!=='sent')).slice().reverse(),N=S.notes.filter(n=>n.to===u.id).slice().reverse();
-R(hd('Issues','Prepared reports handled by DOMINEX','bell')+`<div class="note">There is no direct messaging. You send a prepared issue to DOMINEX, who notifies the person concerned.</div><button class="spec" onclick="go('report')">${ic('plus',18)}Report an issue</button><h3>Notifications</h3>${N.map(n=>`<div class="card"><div>${esc(n.x)}</div><div class="mu">${fmt(n.d)}${n.read?'':' | new'}</div></div>`).join('')||'<p class="mu">No notification.</p>'}<h3>Issues</h3>${L.map(i=>iCard(i,u)).join('')||'<p class="mu">No issue.</p>'}`);issuesRead()}
+R(hd('Issues','Prepared reports handled by DOMINEX','bell')+`<div class="note">There is no direct messaging. You send a prepared issue to DOMINEX, who notifies the person concerned.</div><button class="spec" onclick="go('report')">${ic('plus',18)}Report an issue</button><h3>Notifications</h3>${chatList(N)}<h3>Issues</h3>${L.map(i=>iCard(i,u)).join('')||'<p class="mu">No issue.</p>'}`);issuesRead()}
 
 const HOUSE='<img src="/icon-256.png" alt="" width="26" height="26">';
 
+
+// ===== v5: language (EN/FR), settings page, live updates =====
+let LANG=(()=>{try{const s=localStorage.getItem('dx_lang');if(s)return s}catch(e){}return /^fr/i.test(navigator.language||'')?'fr':'en'})();
+let DICT=null,PATS=[],SUBS=[];
+const _EX=Object.create(null);
+function loadDict(){return fetch('/i18n-fr.json').then(r=>r.json()).then(j=>{DICT=j.exact||{};PATS=(j.pat||[]).map(([a,b])=>[new RegExp(a),b]);SUBS=(j.sub||[]).map(([a,b])=>[new RegExp(a,'g'),b]);if(LANG==='fr')trAll()}).catch(()=>{})}
+function tr(s){if(LANG!=='fr'||!DICT||typeof s!=='string')return s;const t=s.trim();if(!t)return s;const lead=s.slice(0,s.indexOf(t)),tail=s.slice(s.indexOf(t)+t.length);
+ let o=DICT[t];if(o===undefined){for(const [re,rp] of PATS){if(re.test(t)){o=t.replace(re,(...m)=>rp.replace(/\$(\d)/g,(_,i)=>{const v=m[+i];return v===undefined?'':tr(v)}));break}}}
+ if(o===undefined){let x=t;for(const [a,b] of SUBS)x=x.replace(a,b);o=x}
+ return lead+o+tail}
+const SEEN=new WeakMap();
+function skipN(n){const p=n.parentElement;return !p||/^(SCRIPT|STYLE|TEXTAREA|CODE)$/.test(p.tagName)||p.closest('#printview,[data-notr]')}
+function trNode(n){if(n.nodeType===3){if(skipN(n))return;const v=n.nodeValue,s=SEEN.get(n);if(s&&s.o===v||s&&s.t===v)return;if(LANG!=='fr'){return}const t=tr(v);SEEN.set(n,{o:v,t});if(t!==v)n.nodeValue=t}else if(n.nodeType===1){if(n.closest&&n.closest('#printview,[data-notr]'))return;for(const a of ['placeholder','title','aria-label','alt']){if(n.hasAttribute&&n.hasAttribute(a)){const v=n.getAttribute(a);if(LANG==='fr'){const t=tr(v);if(t!==v)n.setAttribute(a,t)}}}}}
+function trAll(root){if(LANG!=='fr'||!DICT)return;root=root||document.body;const w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);let n;MO&&MO.disconnect();while(n=w.nextNode())trNode(n);if(MO)MO.observe(document.body,MOC)}
+const MOC={childList:true,subtree:true,characterData:true};
+let MO=new MutationObserver(ms=>{if(LANG!=='fr'||!DICT)return;MO.disconnect();for(const m of ms){if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(n=>{if(n.nodeType===3)trNode(n);else if(n.nodeType===1){trNode(n);const w=document.createTreeWalker(n,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode())trNode(x)}})}MO.observe(document.body,MOC)});
+MO.observe(document.body,MOC);
+{const f0=flash;flash=function(t,b){return f0(tr(t),b)}}
+{const c0=window.confirm;window.confirm=m=>c0.call(window,tr(m))}
+{const a0=window.alert;window.alert=m=>a0.call(window,tr(m))}
+function setLang(l,noop){LANG=l==='fr'?'fr':'en';try{localStorage.setItem('dx_lang',LANG)}catch(e){}document.documentElement.lang=LANG;if(!noop&&S&&S.cur)op('setLang',{lang:LANG}).catch(()=>{});
+ if(LANG==='fr'&&!DICT)loadDict().then(()=>rerender());else rerender()}
+function rerender(){try{const f=LAST;if(S.cur||!f){nav();}if(f&&window[f.n])window[f.n](...f.a);else if(S.cur)dash();else vitrine()}catch(e){}if(LANG==='fr')trAll()}
+document.documentElement.lang=LANG;
+if(LANG==='fr')loadDict();
+// follow account language after login
+let _lu=null;function followLang(){const u=S.cur&&U(S.cur);if(!u||_lu===u.id)return;_lu=u.id;const l=u.pref&&u.pref.lang;if(l&&l!==LANG)setLang(l,1)}
+
+// ---- remember last page so it can be refreshed ----
+let LAST=null;
+['rent','board','inbox','feed','home','add','issues','report','calc','profile','admin','prop','wallet','visit','dash','vitrine','settings','myprops','editP','apply','apps','appv','legal','tprof'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(...a){LAST={n,a};return f.apply(this,a)}});
+
+// ---- settings page ----
+function settings(){const u=me(),g=u.role==='guest',p=u.pref||{},dk=document.documentElement.dataset.theme==='dark',fr=LANG==='fr';
+R(`<h1>Settings</h1>
+<div class="card"><h3>Language</h3><p class="mu">Choose the language of the whole app.</p><div class="row" style="gap:8px"><button class="${fr?'alt':''} lg" data-notr onclick="setLang('en')">${fr?'':'✓ '}English</button><button class="${fr?'':'alt'} lg" data-notr onclick="setLang('fr')">${fr?'✓ ':''}Français</button></div></div>
+<div class="card"><h3>Appearance</h3>${row('Dark mode','Switch between warm light and night colors.',dk,'theme();settings()')}</div>
+${g?'':`<div class="card"><h3>Notifications</h3>${typeof pushCard==='function'?pushCard():''}${row('Email notifications','Emails about messages and payments.',p.mail!==false,"tp('mail')")}${row('Rent reminders','A reminder before rent is due.',p.remind!==false,"tp('remind')")}${row('Show me in the contact directory','Let verified users find and message you.',p.dir!==false,"tp('dir')")}</div>`}
+${u.role==='admin'?`<div class="card"><h3>Platform switches</h3>${row('Open registration','Let new visitors create accounts.',S.settings.reg!==false,"sg('reg')")}${row('Auto-publish new properties','Skip admin approval for new listings.',!!S.settings.auto,"sg('auto')")}</div>`:''}
+<div class="card"><h3>Install the app</h3><p class="mu">On Android: Chrome menu, then Install app. On iPhone: Share, then Add to Home Screen. Updates arrive by themselves, you never need to reinstall.</p></div>
+<div class="card"><h3>About</h3><p class="mu">DOMINEX <span data-notr>${esc(BUILDV())}</span> | Live updates active</p>${g?`<button onclick="auth()">Log in</button>`:`<button class="alt" onclick="go('profile')">My profile</button> <button class="alt" onclick="out()">Log out</button>`}</div>`)}
+const BUILDV=()=>{const m=document.querySelector('meta[name=dx-build]');return m?m.content:''};
+Object.assign(ALLOW,{});for(const k in ALLOW)if(!/\bsettings\b/.test(ALLOW[k]))ALLOW[k]+=' settings';
+{const n0=nav;nav=function(){n0();const t=$('#top');if(t&&!t.querySelector('.lgb')){const b=document.createElement('button');b.className='ib lgb';b.setAttribute('data-notr','');b.setAttribute('aria-label','Language');b.textContent=LANG==='fr'?'EN':'FR';b.style.cssText='font-weight:800;font-size:12px;width:auto;padding:0 10px';b.onclick=()=>setLang(LANG==='fr'?'en':'fr');const th=t.querySelector(':scope>.sw');if(th)t.insertBefore(b,th);else{const bar=t.querySelector('.pn-bar');(bar||t).appendChild(b)}}
+ const s=$('#side');if(s&&!s.querySelector('.nset')&&s.children.length){const b=document.createElement('button');b.className='ni nset';b.innerHTML=ic('grid')+'Settings';b.onclick=()=>go('settings');const g=s.querySelector('.grow');s.insertBefore(b,g)}followLang()}}
+
+// ---- live updates ----
+let REVN=null,BLD=BUILDV(),POLLING=false;
+function userBusy(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox')return true;const pv=$('#printview');if((pv&&pv.innerHTML.trim())||$('#intro'))return true;for(const i of document.querySelectorAll('#app input:not([type=checkbox]):not([type=radio]):not([type=file]),#app textarea')){if(i.value&&i.value!==i.defaultValue)return true}for(const i of document.querySelectorAll('#app input[type=file]'))if(i.files&&i.files.length)return true;try{if(typeof T==='object'&&(T.ph||T.vd))return true}catch(e){}return false}
+const LIVE=new Set(['dash','apps','wallet','rent','board','inbox','issues','admin','myprops','legal','settings']);
+async function liveRefresh(){const before=JSON.stringify([S.notes,S.props&&S.props.length]);const nb=S.cur?(S.notes||[]).filter(x=>x.to===S.cur&&!x.read).length:0;await sync();const na=S.cur?(S.notes||[]).filter(x=>x.to===S.cur&&!x.read).length:0;
+ if(na>nb){const n=(S.notes||[]).filter(x=>x.to===S.cur&&!x.read).slice(-1)[0];if(n)flash(n.x)}
+ nav();if(LAST&&LIVE.has(LAST.n)&&!userBusy()){const y=scrollY;try{window[LAST.n](...LAST.a)}catch(e){}scrollTo(0,y)}if(LANG==='fr')trAll()}
+async function poll(){if(POLLING||document.hidden)return;POLLING=true;try{const r=await fetch('/api/rev',{cache:'no-store'});const j=await r.json();
+ if(j.build&&BLD&&j.build!==BLD){try{const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}if(!userBusy()){location.reload();return}}
+ if(REVN!==null&&j.rev!==REVN)await liveRefresh();REVN=j.rev}catch(e){}finally{POLLING=false}}
+setInterval(poll,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});addEventListener('online',poll);addEventListener('focus',poll);
+poll();
+
+
+function chatKind(x){x=String(x);return/pay|rent|deposit|withdraw|wallet|XAF|loyer/i.test(x)?'DOMINEX · '+tr('Payment'):/contract|sign|renew/i.test(x)?'DOMINEX · '+tr('Contract'):/visit|meeting|application/i.test(x)?'DOMINEX · '+tr('Visit')+'/'+tr('Application'):/issue|report|legal/i.test(x)?'DOMINEX · '+tr('Issues'):'DOMINEX'}
+function chatMsg(n){const d=new Date(n.d);return`<div class="cm ${n.read?'':'new'}"><div class="cm-av">${HOUSE}</div><div class="cm-b"><div class="cm-w">${esc(chatKind(n.x))}</div><div class="cm-t">${esc(n.x)}</div><div class="cm-m">${d.toLocaleTimeString(LC(),{hour:'2-digit',minute:'2-digit'})}${n.read?'':'<i class="cm-d"></i>'}</div></div></div>`}
+function chatList(N){if(!N.length)return`<p class="mu">${tr('No notification.')}</p>`;let last='',o='';const today=new Date().toDateString(),y=new Date(Date.now()-864e5).toDateString();for(const n of N){const k=new Date(n.d).toDateString();if(k!==last){last=k;o+=`<div class="cm-day">${k===today?tr('Today'):k===y?tr('Yesterday'):fmt(n.d)}</div>`}o+=chatMsg(n)}return`<div class="chat">${o}</div>`}
 </script></body></html>

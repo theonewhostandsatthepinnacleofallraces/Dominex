@@ -13,9 +13,10 @@ const pool = new Pool({ connectionString: ENV.DATABASE_URL, ssl: ENV.PGSSL === '
 const COLL = ['users', 'props', 'apps', 'visits', 'tx', 'issues', 'notes', 'cases', 'leads', 'rev', 'subs', 'conc', 'bcast'];
 const DB = {}; COLL.forEach(c => DB[c] = new Map());
 let KV = {};
-const put = (c, d) => { DB[c].set(d.id, d); pool.query('INSERT INTO docs(coll,id,data) VALUES($1,$2,$3) ON CONFLICT(coll,id) DO UPDATE SET data=$3', [c, d.id, d]).catch(e => console.error('persist', c, e.message)); };
-const rm = (c, id) => { DB[c].delete(id); pool.query('DELETE FROM docs WHERE coll=$1 AND id=$2', [c, id]).catch(() => {}); };
-const kvSet = (k, v) => { KV[k] = v; return pool.query('INSERT INTO kv(k,v) VALUES($1,$2) ON CONFLICT(k) DO UPDATE SET v=$2', [k, JSON.stringify(v)]); };
+let REV = 1;
+const put = (c, d) => { REV++; DB[c].set(d.id, d); pool.query('INSERT INTO docs(coll,id,data) VALUES($1,$2,$3) ON CONFLICT(coll,id) DO UPDATE SET data=$3', [c, d.id, d]).catch(e => console.error('persist', c, e.message)); };
+const rm = (c, id) => { REV++; DB[c].delete(id); pool.query('DELETE FROM docs WHERE coll=$1 AND id=$2', [c, id]).catch(() => {}); };
+const kvSet = (k, v) => { REV++; KV[k] = v; return pool.query('INSERT INTO kv(k,v) VALUES($1,$2) ON CONFLICT(k) DO UPDATE SET v=$2', [k, JSON.stringify(v)]); };
 const all = c => [...DB[c].values()];
 const uid = () => crypto.randomBytes(6).toString('hex'), now = () => Date.now();
 const E = (c, m) => Object.assign(new Error(m), { c });
@@ -81,11 +82,14 @@ async function initPush() {
   if (!KV.vapid) await kvSet('vapid', webpush.generateVAPIDKeys());
   KV.vapid.pub = KV.vapid.publicKey; webpush.setVapidDetails('mailto:' + (ENV.ADMIN_EMAIL || 'admin@example.com'), KV.vapid.publicKey, KV.vapid.privateKey);
 }
+let FR = { exact: {}, pat: [] };
+try { const j = JSON.parse(require('fs').readFileSync(path.join(__dirname, 'i18n-fr.json'), 'utf8')); FR = { exact: j.exact || {}, pat: (j.pat || []).map(([a, b]) => [new RegExp(a), b]) }; } catch (e) { console.error('i18n', e.message); }
+function frText(x) { const k = String(x).trim(); if (FR.exact[k]) return FR.exact[k]; for (const [re, to] of FR.pat) if (re.test(k)) return k.replace(re, to); return x; }
 async function pushTo(to, text, page) {
   if (!webpush || !KV.vapid) return 0; let n = 0;
   const u = DB.users.get(to), pg = page || (u && u.role === 'admin' ? 'inbox' : 'issues'), unread = all('notes').filter(x => x.to === to && !x.read).length;
   for (const s of all('subs').filter(s => s.uid === to)) {
-    try { await webpush.sendNotification(s.sub, JSON.stringify({ title: 'DOMINEX', body: String(text).slice(0, 180), url: '/?go=' + pg, unread }), { TTL: 86400, urgency: 'high' }); n++; }
+    try { await webpush.sendNotification(s.sub, JSON.stringify({ title: 'DOMINEX', body: String(u && u.pref && u.pref.lang === 'fr' ? frText(text) : text).slice(0, 180), url: '/?go=' + pg, unread }), { TTL: 86400, urgency: 'high' }); n++; }
     catch (e) { if (e.statusCode === 404 || e.statusCode === 410) rm('subs', s.id); }
   }
   return n;
@@ -170,7 +174,8 @@ const getProp = (id, u, ownerOnly = true) => { const p = DB.props.get(id); if (!
 const getApp = id => { const a = DB.apps.get(id); if (!a) throw E(404, 'Application not found'); return a; };
 
 OPS.pfp = async (u, b) => { u.pfp = await storeImg(b.data, u.id, 'pub'); put('users', u); return {}; };
-OPS.pref = (u, b) => { if (!['mail', 'remind', 'plan'].includes(b.k)) throw E(400, 'Bad key'); u.pref = u.pref || {}; u.pref[b.k] = !!b.v; put('users', u); return {}; };
+OPS.pref = (u, b) => { if (!['mail', 'remind', 'plan', 'dir'].includes(b.k)) throw E(400, 'Bad key'); u.pref = u.pref || {}; u.pref[b.k] = !!b.v; put('users', u); return {}; };
+OPS.setLang = (u, b) => { need(u); u.pref = u.pref || {}; u.pref.lang = b.lang === 'fr' ? 'fr' : 'en'; put('users', u); return {}; };
 OPS.kyc = async (u, b) => {
   if (u.role === 'admin') throw E(400, 'Not needed'); if (u.kyc === 'verified') throw E(400, 'Already verified');
   const n = normNic(b.nic); if (!/^[A-Z0-9]{6,20}$/.test(n)) throw E(400, 'Enter a valid ID card number');
@@ -499,7 +504,16 @@ app.get('/img/:id', wrap(async (req, res) => {
 }));
 
 const F = f => path.join(__dirname, f), nc = { 'Cache-Control': 'no-cache' };
-app.get('/', (req, res) => res.sendFile(F('index.html'), { headers: nc }));
+const fs = require('fs');
+let BUILD = '0', INDEX = '';
+function loadBuild() {
+  try { const idx = fs.readFileSync(F('index.html'), 'utf8'), sw = fs.readFileSync(F('sw.js'), 'utf8'); BUILD = crypto.createHash('md5').update(idx).update(sw).digest('hex').slice(0, 10); INDEX = idx.replace('</head>', '<meta name="dx-build" content="' + BUILD + '"></head>'); }
+  catch (e) { console.error('build', e.message); }
+}
+loadBuild();
+app.get('/', (req, res) => res.set(nc).type('html').send(INDEX));
+app.get('/api/rev', (req, res) => { res.set('Cache-Control', 'no-store'); res.json({ rev: REV, build: BUILD }); });
+app.get('/i18n-fr.json', (req, res) => res.sendFile(F('i18n-fr.json'), { headers: nc }));
 app.get('/sw.js', (req, res) => res.sendFile(F('sw.js'), { headers: { ...nc, 'Content-Type': 'application/javascript', 'Service-Worker-Allowed': '/' } }));
 app.get('/manifest.webmanifest', (req, res) => res.sendFile(F('manifest.webmanifest'), { headers: { ...nc, 'Content-Type': 'application/manifest+json' } }));
 ['logo.png', 'icon-192.png', 'icon-256.png', 'icon-512.png', 'favicon.png'].forEach(f => app.get('/' + f, (req, res) => res.sendFile(F(f), { headers: { 'Cache-Control': 'public, max-age=86400' } })));
