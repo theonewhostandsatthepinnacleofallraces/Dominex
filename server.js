@@ -69,7 +69,9 @@ function rating(u) {
   const tx = all('tx').filter(t => t.type === 'rent' && t.u === u.id && t.s === 'done'), paid = tx.length, late = tx.filter(t => t.late).length;
   const bad = all('issues').filter(i => i.against === u.id && i.upheld).length + all('apps').filter(a => a.uid === u.id && a.status === 'expired').length;
   const P = paid ? 1 - late / paid : .8, C = Math.max(0, 1 - .34 * bad), I = u.kyc === 'verified' ? 1 : .5;
-  return { score: Math.max(1, Math.round(5 * (.55 * P + .3 * C + .15 * I) * 10) / 10), paid, late, bad, prov: paid < 3 };
+  const auto = Math.max(1, Math.round(5 * (.55 * P + .3 * C + .15 * I) * 10) / 10), L = (u.lr || []), la = L.length ? L.reduce((x, r) => x + r.s, 0) / L.length : 0;
+  if (L.length) return { score: Math.max(1, Math.round((paid >= 3 ? (la + auto) / 2 : la) * 10) / 10), paid, late, bad, prov: false, lr: L.length };
+  return { score: auto, paid, late, bad, prov: paid < 3, lr: 0 };
 }
 function levelL(u) {
   const mine = new Set(all('props').filter(p => p.owner === u.id).map(p => p.id)), signed = all('apps').filter(a => (a.status === 'signed' || a.status === 'expired') && mine.has(a.pid)).length;
@@ -331,9 +333,16 @@ OPS.appRenew = (u, b) => {
 };
 
 // ---- wallet ----
-const BANKS = [['sg', 'Société Générale'], ['cca', 'CCA Bank'], ['eco', 'Ecobank'], ['uba', 'UBA'], ['afb', 'Afriland First Bank'], ['eu', 'Express Union']];
+const BANKS = [['sg', 'Société Générale'], ['cca', 'CCA Bank'], ['eco', 'Ecobank'], ['uba', 'UBA'], ['afb', 'Afriland First Bank']];
 const bankList = () => BANKS.map(([id, name]) => ({ id, name: (KV.banks && KV.banks[id] && KV.banks[id].name) || name, holder: (KV.banks && KV.banks[id] && KV.banks[id].holder) || '', acct: (KV.banks && KV.banks[id] && KV.banks[id].acct) || '' }));
 OPS.bankSet = async (u, b) => { needAdm(u); if (!BANKS.some(x => x[0] === b.id)) throw E(400, 'Bad key'); await kvSet('banks', { ...(KV.banks || {}), [b.id]: { name: str(b.name, 40), holder: str(b.holder, 60), acct: str(b.acct, 60) } }); return {}; };
+OPS.rateTenant = (u, b) => {
+  if (!isAdm(u) && u.role !== 'landlord') throw E(403, 'Not allowed');
+  const t = DB.users.get(b.uid); if (!t || t.role !== 'tenant') throw E(404, 'No user'); const sv = Math.round(num(b.s)); if (!(sv >= 1 && sv <= 5)) throw E(400, 'Bad level');
+  if (!isAdm(u)) { const mine = all('props').some(p => p.owner === u.id && (p.tenants.some(x => x.u === t.id) || all('apps').some(a => a.pid === p.id && a.uid === t.id))); if (!mine) throw E(403, 'Not allowed'); }
+  t.lr = (t.lr || []).filter(r => r.by !== u.id); t.lr.push({ by: u.id, who: isAdm(u) ? 'DOMINEX' : u.name, s: sv, note: str(b.note, 200), d: now() }); put('users', t);
+  notify(t.id, 'A landlord recorded a rating on your tenant file.'); return {};
+};
 OPS.dep = async (u, b) => {
   needVer(u); const amt = Math.round(num(b.amt)), ref = str(b.ref, 60); if (!(amt > 0) || !ref || !b.proof) throw E(400, 'Amount, reference and screenshot are required');
   if (all('tx').some(t => t.type === 'deposit' && t.ref === ref && t.s !== 'rejected')) throw E(409, 'This reference was already used');
@@ -415,7 +424,6 @@ OPS.userDel = (u, b) => {
 OPS.settings = async (u, b) => { needAdm(u); const s = { ...KV.settings }; ['comm', 'mgmt', 'ad', 'legal', 'cau'].forEach(k => { if (b[k] != null) s[k] = Math.max(0, num(b[k])); }); s.cau = Math.min(12, Math.round(s.cau)); await kvSet('settings', s); return {}; };
 OPS.sw = async (u, b) => { needAdm(u); if (!['reg', 'auto'].includes(b.k)) throw E(400, 'Bad key'); await kvSet('settings', { ...KV.settings, [b.k]: !KV.settings[b.k] }); return {}; };
 OPS.pushSub = (u, b) => { need(u); const s = b.sub; if (!s || !s.endpoint || !s.keys) throw E(400, 'Bad subscription'); const id = crypto.createHash('sha1').update(s.endpoint).digest('hex').slice(0, 16); put('subs', { id, uid: u.id, sub: s }); return {}; };
-OPS.pushTest = async u => { need(u); const n = await pushTo(u.id, 'Test: notifications are working on this phone.', isAdm(u) ? 'inbox' : 'dash'); if (!n) throw E(400, 'This phone is not registered yet. Enable notifications first, then try again.'); return { n }; };
 OPS.pushUnsub = (u, b) => { need(u); all('subs').filter(s => s.uid === u.id && (!b.endpoint || s.sub.endpoint === b.endpoint)).forEach(s => rm('subs', s.id)); return {}; };
 
 // ---------- scheduled checks: renewal reminders and expiry ----------

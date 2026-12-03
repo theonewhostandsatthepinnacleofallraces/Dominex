@@ -906,7 +906,23 @@
 "Bank name": "Nom de la banque",
 "Account holder": "Titulaire du compte",
 "Account number or IBAN": "Numéro de compte ou IBAN",
-"Send the amount by MTN Mobile Money or Orange Money to the DOMINEX number given by your administrator, then upload the payment screenshot. You can also pay by bank transfer: choose Bank transfer, pay into the DOMINEX account shown and upload your bank receipt. An admin checks it and credits your wallet.": "Envoyez le montant par MTN Mobile Money ou Orange Money au numéro DOMINEX fourni par votre administrateur, puis téléversez la capture d'écran du paiement. Vous pouvez aussi payer par virement bancaire : choisissez Virement bancaire, payez sur le compte DOMINEX indiqué et téléversez votre reçu bancaire. Un admin le vérifie et crédite votre portefeuille."
+"Send the amount by MTN Mobile Money or Orange Money to the DOMINEX number given by your administrator, then upload the payment screenshot. You can also pay by bank transfer: choose Bank transfer, pay into the DOMINEX account shown and upload your bank receipt. An admin checks it and credits your wallet.": "Envoyez le montant par MTN Mobile Money ou Orange Money au numéro DOMINEX fourni par votre administrateur, puis téléversez la capture d'écran du paiement. Vous pouvez aussi payer par virement bancaire : choisissez Virement bancaire, payez sur le compte DOMINEX indiqué et téléversez votre reçu bancaire. Un admin le vérifie et crédite votre portefeuille.",
+"Send the amount by MTN Mobile Money to": "Envoyez le montant par MTN Mobile Money au",
+"Send the amount by Orange Money to": "Envoyez le montant par Orange Money au",
+"Then upload the payment screenshot. An admin confirms it and credits your wallet.": "Puis téléversez la capture d'écran du paiement. Un admin le confirme et crédite votre portefeuille.",
+"MTN MoMo": "MTN MoMo",
+"Not rated yet": "Pas encore noté",
+"Rating appears after 3 rent payments": "La note apparaît après 3 paiements de loyer",
+"Rating appears after a landlord rating or 3 rent payments": "La note apparaît après une note d'un bailleur ou 3 paiements de loyer",
+"landlord rating(s)": "note(s) de bailleur",
+"Rate this tenant": "Noter ce locataire",
+"Landlord rating (from the previous landlord's reference)": "Note du bailleur (selon la référence de l'ancien bailleur)",
+"This rating is added to the tenant file and shown on the tenant profile.": "Cette note est ajoutée au dossier du locataire et affichée sur son profil.",
+"Comment (optional)": "Commentaire (facultatif)",
+"Save rating": "Enregistrer la note",
+"Choose a rating": "Choisissez une note",
+"Rating saved": "Note enregistrée",
+"A landlord recorded a rating on your tenant file.": "Un bailleur a enregistré une note sur votre dossier de locataire."
 },
 "pat": [
 [
