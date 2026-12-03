@@ -896,6 +896,18 @@
 },
 "pat": [
 [
+"^Your last answer: (.+)\\. Your landlord sees how satisfied you are\\.$",
+"Votre dernière réponse : $1. Votre bailleur voit votre niveau de satisfaction."
+],
+[
+"^Your last answer: (.+)\\. $",
+"Votre dernière réponse : $1. "
+],
+[
+"^Your last answer: (.+)\\.$",
+"Votre dernière réponse : $1."
+],
+[
 "^(\\d+)% \\((\\d+) of (\\d+)\\)$",
 "$1 % ($2 sur $3)"
 ],

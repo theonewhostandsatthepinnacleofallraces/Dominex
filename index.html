@@ -289,7 +289,7 @@ input,select,textarea,button{max-width:100%}
 @media(prefers-reduced-motion:reduce){.cd,.cd.warn,.cd.bad{animation:none}}
 
 .chat{display:flex;flex-direction:column;gap:10px;margin:8px 0 22px}
-.cm{display:flex;gap:8px;align-items:flex-end;max-width:92%;animation:cmIn .35s ease both}
+.cm{display:flex;gap:8px;align-items:flex-end;max-width:92%;}
 .cm-av{flex:none;width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#d946ef);display:grid;place-items:center;overflow:hidden;box-shadow:0 2px 8px #7c3aed55}
 .cm-av img{width:32px;height:32px;object-fit:cover}
 .cm-b{position:relative;background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:18px 18px 18px 4px;padding:9px 13px 7px;box-shadow:0 1px 4px #0002;min-width:0}
@@ -1167,9 +1167,14 @@ Object.assign(ALLOW,{});for(const k in ALLOW)if(!/\bsettings\b/.test(ALLOW[k]))A
 let REVN=null,BLD=BUILDV(),POLLING=false;
 function userBusy(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox')return true;const pv=$('#printview');if((pv&&pv.innerHTML.trim())||$('#intro'))return true;for(const i of document.querySelectorAll('#app input:not([type=checkbox]):not([type=radio]):not([type=file]),#app textarea')){if(i.value&&i.value!==i.defaultValue)return true}for(const i of document.querySelectorAll('#app input[type=file]'))if(i.files&&i.files.length)return true;try{if(typeof T==='object'&&(T.ph||T.vd))return true}catch(e){}return false}
 const LIVE=new Set(['dash','apps','wallet','rent','board','inbox','issues','admin','myprops','legal','settings']);
-async function liveRefresh(){const before=JSON.stringify([S.notes,S.props&&S.props.length]);const nb=S.cur?(S.notes||[]).filter(x=>x.to===S.cur&&!x.read).length:0;await sync();const na=S.cur?(S.notes||[]).filter(x=>x.to===S.cur&&!x.read).length:0;
+let SIL=null,LASTH='';
+{const R0=R;R=function(h){if(SIL){SIL.h=h;return}LASTH=norm(h);R0(h);try{cdTick()}catch(e){}if(LANG==='fr')trAll()}}
+const norm=h=>String(h).replace(/(<div class="cd-tiles"[^>]*>)[\s\S]*?<\/div>\s*<div class="cd-bar"/g,'$1<div class="cd-bar"').replace(/data-due="[^"]*"/g,'');
+async function liveRefresh(){const nb=S.cur?(S.notes||[]).filter(x=>x.to===S.cur&&!x.read).length:0;await sync();const na=S.cur?(S.notes||[]).filter(x=>x.to===S.cur&&!x.read).length:0;
  if(na>nb){const n=(S.notes||[]).filter(x=>x.to===S.cur&&!x.read).slice(-1)[0];if(n)flash(n.x)}
- nav();if(LAST&&LIVE.has(LAST.n)&&!userBusy()){const y=scrollY;try{window[LAST.n](...LAST.a)}catch(e){}scrollTo(0,y)}if(LANG==='fr')trAll()}
+ try{nav()}catch(e){}
+ if(LAST&&LIVE.has(LAST.n)&&!userBusy()){SIL={};try{window[LAST.n](...LAST.a)}catch(e){}const h=SIL.h;SIL=null;
+  if(h!==undefined&&norm(h)!==LASTH){const y=scrollY,a=$('#app');LASTH=norm(h);a.innerHTML=h;scrollTo(0,y);try{initFx();cdTick()}catch(e){}if(LANG==='fr')trAll()}}}
 async function poll(){if(POLLING||document.hidden)return;POLLING=true;try{const r=await fetch('/api/rev',{cache:'no-store'});const j=await r.json();
  if(j.build&&BLD&&j.build!==BLD){try{const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}if(!userBusy()){location.reload();return}}
  if(REVN!==null&&j.rev!==REVN)await liveRefresh();REVN=j.rev}catch(e){}finally{POLLING=false}}
