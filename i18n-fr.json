@@ -922,7 +922,20 @@
 "Save rating": "Enregistrer la note",
 "Choose a rating": "Choisissez une note",
 "Rating saved": "Note enregistrée",
-"A landlord recorded a rating on your tenant file.": "Un bailleur a enregistré une note sur votre dossier de locataire."
+"A landlord recorded a rating on your tenant file.": "Un bailleur a enregistré une note sur votre dossier de locataire.",
+"Forgot your password?": "Mot de passe oublié ?",
+"Enter your email. We send you a link to choose a new password.": "Entrez votre e-mail. Nous vous envoyons un lien pour choisir un nouveau mot de passe.",
+"Send the link": "Envoyer le lien",
+"If this email has an account, a link was sent. It is valid for 1 hour. Check your spam folder too.": "Si cet e-mail a un compte, un lien a été envoyé. Il est valable 1 heure. Vérifiez aussi vos courriers indésirables.",
+"Choose a new password": "Choisissez un nouveau mot de passe",
+"New password (8 characters minimum)": "Nouveau mot de passe (8 caractères minimum)",
+"Repeat the password": "Répétez le mot de passe",
+"Save the new password": "Enregistrer le nouveau mot de passe",
+"The two passwords are different": "Les deux mots de passe sont différents",
+"Password changed. You can log in.": "Mot de passe changé. Vous pouvez vous connecter.",
+"Change password by email": "Changer le mot de passe par e-mail",
+"Enter a valid email": "Entrez un e-mail valide",
+"This link is invalid or expired. Ask for a new one": "Ce lien est invalide ou expiré. Demandez-en un nouveau"
 },
 "pat": [
 [

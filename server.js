@@ -494,6 +494,24 @@ app.post('/api/login', lim(40, 15), wrap(async (req, res) => {
   if (!u.emailOk) throw E(403, 'Verify your email first'); if (u.status === 'suspended') throw E(403, 'Account suspended. Contact DOMINEX.');
   setCookie(req, res, u); res.json({ ok: true });
 }));
+app.post('/api/forgot', lim(6, 15), wrap(async (req, res) => {
+  const email = str(req.body.email, 120).toLowerCase(); const u = all('users').find(x => x.email === email);
+  if (u && u.status !== 'suspended') {
+    const tok = crypto.randomBytes(32).toString('hex'); u.rs = { h: crypto.createHash('sha256').update(tok + u.id).digest('hex'), exp: now() + 3600e3 }; put('users', u);
+    const base = (ENV.PUBLIC_URL || (req.headers['x-forwarded-proto'] || req.protocol) + '://' + req.get('host')).replace(/\/$/, '');
+    const link = base + '/?reset=' + tok + '&e=' + encodeURIComponent(email);
+    await sendMail(email, 'DOMINEX: reset your password | Réinitialisez votre mot de passe',
+      'Hello ' + u.name + ',\n\nOpen this link to choose a new password (valid for 1 hour):\n' + link + '\n\nIf you did not ask for this, ignore this email: your password stays the same.\n\n---\n\nBonjour ' + u.name + ',\n\nOuvrez ce lien pour choisir un nouveau mot de passe (valable 1 heure) :\n' + link + '\n\nSi vous n\'êtes pas à l\'origine de cette demande, ignorez cet e-mail : votre mot de passe reste inchangé.\n\nDOMINEX');
+  }
+  res.json({ ok: true });
+}));
+app.post('/api/reset', lim(10, 15), wrap(async (req, res) => {
+  const u = all('users').find(x => x.email === str(req.body.email, 120).toLowerCase()), pw = String(req.body.password || '');
+  if (!u || !u.rs || u.rs.exp < now()) throw E(400, 'This link is invalid or expired. Ask for a new one');
+  if (pw.length < 8) throw E(400, 'Password must have at least 8 characters');
+  if (u.rs.h !== crypto.createHash('sha256').update(String(req.body.token || '') + u.id).digest('hex')) throw E(400, 'This link is invalid or expired. Ask for a new one');
+  u.pw = await bcrypt.hash(pw, 11); u.emailOk = true; delete u.rs; put('users', u); res.json({ ok: true });
+}));
 app.post('/api/logout', (req, res) => { res.clearCookie('dx', { path: '/' }); res.json({ ok: true }); });
 app.post('/api/public/lead', lim(10, 30), wrap(async (req, res) => { const n = str(req.body.n, 80), p = str(req.body.p, 80), x = str(req.body.x, 800); if (!n || !p || !x) throw E(400, 'Fill in every field'); put('leads', { id: uid(), n, p, x, d: now() }); notifyAdmins('Website message from ' + n); res.json({ ok: true }); }));
 app.post('/api/public/visit', lim(10, 30), wrap(async (req, res) => {
