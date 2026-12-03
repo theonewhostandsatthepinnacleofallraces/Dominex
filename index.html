@@ -20,7 +20,7 @@ aside{position:fixed;inset:0 auto 0 0;width:268px;background:linear-gradient(185
 body.open aside{transform:none}#scrim{display:none;position:fixed;inset:0;background:#0009;z-index:35}body.open #scrim{display:block}
 .brand img{width:100%;border-radius:14px;display:block;margin-bottom:8px}.who{display:flex;gap:10px;align-items:center;padding:8px 4px 12px}.who div div{font-size:.8rem;color:#c3bddb}.grow{flex:1}
 aside .ni{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:12px;border-radius:12px;background:none;box-shadow:none;border:0;color:#e4dccb;font-weight:600;text-align:left}
-aside .ni:hover{background:#ffffff1a}aside .ni.on{background:linear-gradient(120deg,#a855f7,#d946ef);color:#ffffff}
+@media(hover:hover){aside .ni:hover{background:#ffffff1a}}aside .ni:focus{outline:0}aside .ni:focus-visible{outline:2px solid #a855f7}aside .ni.on{background:linear-gradient(120deg,#a855f7,#d946ef);color:#ffffff}
 #top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:6px;padding:9px 14px;background:var(--bar);border-bottom:1px solid var(--ln);backdrop-filter:blur(12px)}
 .tt{font-family:var(--hf);font-size:1.2rem;font-weight:800;flex:1}.ib{width:42px;height:42px;padding:0;margin:0;display:grid;place-items:center;background:var(--pn);color:var(--tx);border:1px solid var(--ln);box-shadow:none}
 @media(min-width:900px){aside{transform:none}#col{margin-left:268px}#scrim{display:none!important}.ib{display:none}}
@@ -336,7 +336,7 @@ input,select,textarea,button{max-width:100%}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 14px}
 .ft{width:100%}.ft td:first-child{padding-right:10px}.ft td:last-child{text-align:right;font-weight:700}
 .tag,.lvb,.bdg{white-space:nowrap}
-#app{max-width:100%;overflow-x:hidden}
+#app{max-width:100%;overflow-x:clip}
 img,video{max-width:100%}
 .card{min-width:0}
 @media(max-width:380px){h1{font-size:1.5rem}.hd{padding:14px}.cd-tiles b{font-size:1.45rem}.cd-tiles small{font-size:.58rem}.two{grid-template-columns:1fr!important}}
@@ -354,6 +354,14 @@ img,video{max-width:100%}
 .bk.on{border-color:#a855f7;background:linear-gradient(135deg,#7c3aed33,#d946ef1f)}
 .bk.on::after{border-color:#a855f7;background:radial-gradient(circle,#fff 0 28%,#a855f7 32%)}
 
+
+/* ===== v7 drawer scroll fix ===== */
+aside{height:100dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}aside::-webkit-scrollbar{display:none}
+.brand img{width:auto;max-width:100%;max-height:130px;margin:0 auto 8px;object-fit:contain}
+body.open{overflow:hidden}
+@media(max-height:780px){.brand img{max-height:96px}aside .ni{padding:9px 12px}.who{padding:4px 4px 8px}}
+@media(max-height:620px){.brand img{max-height:70px}}
+body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 </style></head><body>
 <div id="shell"><aside id="side"></aside><div id="scrim" onclick="drawer()"></div><div id="col"><div id="top"></div><main id="app"></main></div></div>
 <div id="fl" class="fl"></div><div id="printview"></div>
@@ -526,7 +534,7 @@ let FA=new Set();
 function fa(k,b){FA.has(k)?FA.delete(k):FA.add(k);b.classList.toggle('on');hl()}
 let CUR='';
 
-const drawer=()=>document.body.classList.toggle('open');
+const drawer=()=>{window.__dr=1;document.body.classList.toggle('open')};
 
 
 // ---- public showcase (vitrine) ----
@@ -1219,4 +1227,7 @@ function forgot(){const e0=($('#e')&&$('#e').value)||(S.cur&&me().email)||'';R(`
 async function forgotGo(){const e=$('#fe').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return flash('Enter a valid email',1);try{await api('/api/forgot',{email:e});R(`<div class="card"><h2>${tr('Check your email')}</h2><p>${tr('If this email has an account, a link was sent. It is valid for 1 hour. Check your spam folder too.')}</p><button class="alt" onclick="${S.cur?"go('settings')":"auth()"}">${tr('Back')}</button></div>`)}catch(x){flash(x.message,1)}}
 function rstParam(){try{const q=new URLSearchParams(location.search),t=q.get('reset'),e=q.get('e');if(!t||!e)return;history.replaceState(null,'','/');R(`<div class="card"><h2>${tr('Choose a new password')}</h2><input type="hidden" id="rt" value="${esc(t)}"><input type="hidden" id="re" value="${esc(e)}"><label>${tr('New password (8 characters minimum)')}</label><input id="rp1" type="password" autocomplete="new-password"><label>${tr('Repeat the password')}</label><input id="rp2" type="password" autocomplete="new-password"><button onclick="rstGo()">${tr('Save the new password')}</button></div>`)}catch(x){}}
 async function rstGo(){const a=$('#rp1').value,b=$('#rp2').value;if(a.length<8)return flash('Password must have at least 8 characters',1);if(a!==b)return flash('The two passwords are different',1);try{await api('/api/reset',{email:$('#re').value,token:$('#rt').value,password:a});flash('Password changed. You can log in.');await sync();S.cur?go('dash'):auth()}catch(x){flash(x.message,1)}}
+
+// lock page scroll while the menu is open (iOS keeps scrolling the page behind otherwise)
+{let y=0,on=false;new MutationObserver(()=>{const o=document.body.classList.contains('open')&&innerWidth<900;if(o&&!on){on=true;y=scrollY;document.body.style.top=-y+'px';document.body.classList.add('lock');const a=$('#side');if(a)a.scrollTop=0}else if(!o&&on){on=false;document.body.classList.remove('lock');document.body.style.top='';if(window.__dr)scrollTo(0,y)}window.__dr=0;}).observe(document.body,{attributes:true,attributeFilter:['class']})}
 </script></body></html>
