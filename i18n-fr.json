@@ -892,7 +892,21 @@
 "Print contract (A4)": "Imprimer le contrat (A4)",
 "Owner (landlord)": "Propriétaire (bailleur)",
 "the meeting date": "la date du rendez-vous",
-"the agreed place": "le lieu convenu"
+"the agreed place": "le lieu convenu",
+"Bank transfer": "Virement bancaire",
+"Your bank": "Votre banque",
+"Choose your bank": "Choisissez votre banque",
+"Bank receipt number or transfer reference": "Numéro du reçu bancaire ou référence du virement",
+"Photo of the bank receipt": "Photo du reçu bancaire",
+"Pay into this DOMINEX account": "Payez sur ce compte DOMINEX",
+"Use your name or phone number as the transfer reason. Then upload the bank receipt.": "Indiquez votre nom ou numéro de téléphone comme motif du virement. Puis téléversez le reçu bancaire.",
+"The DOMINEX account for this bank is not set yet. Ask the administrator, or choose another bank.": "Le compte DOMINEX pour cette banque n'est pas encore configuré. Demandez à l'administrateur ou choisissez une autre banque.",
+"Bank accounts for deposits": "Comptes bancaires pour les dépôts",
+"Accounts users pay into when they choose Bank transfer. Then check each receipt in Admin, Payments.": "Comptes sur lesquels les utilisateurs paient quand ils choisissent le virement bancaire. Vérifiez ensuite chaque reçu dans Admin, Paiements.",
+"Bank name": "Nom de la banque",
+"Account holder": "Titulaire du compte",
+"Account number or IBAN": "Numéro de compte ou IBAN",
+"Send the amount by MTN Mobile Money or Orange Money to the DOMINEX number given by your administrator, then upload the payment screenshot. You can also pay by bank transfer: choose Bank transfer, pay into the DOMINEX account shown and upload your bank receipt. An admin checks it and credits your wallet.": "Envoyez le montant par MTN Mobile Money ou Orange Money au numéro DOMINEX fourni par votre administrateur, puis téléversez la capture d'écran du paiement. Vous pouvez aussi payer par virement bancaire : choisissez Virement bancaire, payez sur le compte DOMINEX indiqué et téléversez votre reçu bancaire. Un admin le vérifie et crédite votre portefeuille."
 },
 "pat": [
 [
@@ -1377,6 +1391,10 @@
 ]
 ],
 "sub": [
+[
+",\\ then\\ upload\\ the\\ payment\\ screenshot\\.\\ You\\ can\\ also\\ pay\\ by\\ bank\\ transfer:\\ choose\\ Bank\\ transfer,\\ pay\\ into\\ the\\ DOMINEX\\ account\\ shown\\ and\\ upload\\ your\\ bank\\ receipt\\.\\ An\\ admin\\ checks\\ it\\ and\\ credits\\ your\\ wallet\\.",
+", puis téléversez la capture d'écran du paiement. Vous pouvez aussi payer par virement bancaire : choisissez Virement bancaire, payez sur le compte DOMINEX indiqué et téléversez votre reçu bancaire. Un admin le vérifie et crédite votre portefeuille."
+],
 [
 "\\bper month\\b",
 "par mois"

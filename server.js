@@ -140,7 +140,7 @@ function rentInfo(a) {
 }
 function view(v) {
   const adm = isAdm(v), st = KV.settings;
-  const S = { cur: v ? v.id : null, settings: adm ? st : (v && v.role === 'landlord') ? { comm: st.comm, mgmt: st.mgmt, ad: st.ad, legal: st.legal, reg: st.reg, cau: st.cau } : { reg: st.reg, cau: st.cau }, users: [], props: [], apps: [], visits: [], tx: [], issues: [], notes: [], cases: [], leads: [], rev: [], msgs: [], vapid: (KV.vapid && KV.vapid.pub) || '', pay: { momo: ENV.MOMO_NUMBER || '', orange: ENV.ORANGE_NUMBER || '' } };
+  const S = { cur: v ? v.id : null, settings: adm ? st : (v && v.role === 'landlord') ? { comm: st.comm, mgmt: st.mgmt, ad: st.ad, legal: st.legal, reg: st.reg, cau: st.cau } : { reg: st.reg, cau: st.cau }, users: [], props: [], apps: [], visits: [], tx: [], issues: [], notes: [], cases: [], leads: [], rev: [], msgs: [], vapid: (KV.vapid && KV.vapid.pub) || '', pay: { momo: ENV.MOMO_NUMBER || '', orange: ENV.ORANGE_NUMBER || '', banks: bankList() } };
   const myIds = new Set(v ? all('props').filter(p => p.owner === v.id).map(p => p.id) : []);
   const apps = all('apps').filter(a => adm || (v && (a.uid === v.id || myIds.has(a.pid))));
   const appProps = new Set(apps.map(a => a.pid));
@@ -331,10 +331,13 @@ OPS.appRenew = (u, b) => {
 };
 
 // ---- wallet ----
+const BANKS = [['sg', 'Société Générale'], ['cca', 'CCA Bank'], ['eco', 'Ecobank'], ['uba', 'UBA'], ['afb', 'Afriland First Bank'], ['eu', 'Express Union']];
+const bankList = () => BANKS.map(([id, name]) => ({ id, name: (KV.banks && KV.banks[id] && KV.banks[id].name) || name, holder: (KV.banks && KV.banks[id] && KV.banks[id].holder) || '', acct: (KV.banks && KV.banks[id] && KV.banks[id].acct) || '' }));
+OPS.bankSet = async (u, b) => { needAdm(u); if (!BANKS.some(x => x[0] === b.id)) throw E(400, 'Bad key'); await kvSet('banks', { ...(KV.banks || {}), [b.id]: { name: str(b.name, 40), holder: str(b.holder, 60), acct: str(b.acct, 60) } }); return {}; };
 OPS.dep = async (u, b) => {
   needVer(u); const amt = Math.round(num(b.amt)), ref = str(b.ref, 60); if (!(amt > 0) || !ref || !b.proof) throw E(400, 'Amount, reference and screenshot are required');
   if (all('tx').some(t => t.type === 'deposit' && t.ref === ref && t.s !== 'rejected')) throw E(409, 'This reference was already used');
-  put('tx', { id: uid(), u: u.id, type: 'deposit', amt, method: ['MTN Mobile Money', 'Orange Money'].includes(b.method) ? b.method : 'MTN Mobile Money', ref, proof: await storeImg(b.proof, u.id, 'proof'), s: 'pending', d: now() }); notifyAdmins('Deposit of ' + amt + ' XAF to confirm from ' + u.name); return {};
+  put('tx', { id: uid(), u: u.id, type: 'deposit', amt, method: (b.method === 'bank' && bankList().some(x => x.id === b.bank)) ? 'Bank transfer: ' + bankList().find(x => x.id === b.bank).name : ['MTN Mobile Money', 'Orange Money'].includes(b.method) ? b.method : 'MTN Mobile Money', bank: b.method === 'bank' ? str(b.bank, 10) : undefined, ref, proof: await storeImg(b.proof, u.id, 'proof'), s: 'pending', d: now() }); notifyAdmins('Deposit of ' + amt + ' XAF to confirm from ' + u.name); return {};
 };
 OPS.txDecide = (u, b) => {
   needAdm(u); const t = DB.tx.get(b.id); if (!t || t.s !== 'pending') throw E(400, 'Nothing to decide'); const x = DB.users.get(t.u);
